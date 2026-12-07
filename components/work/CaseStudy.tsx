@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import Link from 'next/link'
 
 export interface CaseStudyData {
@@ -9,6 +10,10 @@ export interface CaseStudyData {
   stack: string[]
   status: string
   url?: string
+  /** extra outbound links shown under the header */
+  links?: { label: string; url: string }[]
+  /** wide cover image (1200x630) under the header */
+  cover?: { src: string; alt: string }
   sections: { heading: string; paragraphs: string[] }[]
   highlights: string[]
 }
@@ -105,7 +110,29 @@ export function CaseStudy({ data }: { data: CaseStudyData }) {
               </>
             )}
           </div>
+          {data.links && data.links.length > 0 && (
+            <div className="flex flex-wrap gap-x-6 gap-y-2 mt-4">
+              {data.links.map((l) => (
+                <a
+                  key={l.url}
+                  href={l.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-mono text-xs transition-colors hover:text-white"
+                  style={{ color: 'var(--text-muted)', letterSpacing: '0.08em' }}
+                >
+                  {l.label} ↗
+                </a>
+              ))}
+            </div>
+          )}
         </header>
+
+        {data.cover && (
+          <div className="mb-8 overflow-hidden rounded-2xl" style={{ border: '1px solid var(--border)' }}>
+            <Image src={data.cover.src} alt={data.cover.alt} width={1200} height={630} priority sizes="(min-width: 768px) 48rem, 100vw" className="w-full h-auto" />
+          </div>
+        )}
 
         {/* ── Sections ───────────────────────────────────────────── */}
         <div className="space-y-5">

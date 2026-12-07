@@ -3,6 +3,7 @@ import { Hero } from '@/components/fg/sections/Hero'
 import { Numbers } from '@/components/fg/sections/Numbers'
 import { GlobalReach } from '@/components/fg/sections/GlobalReach'
 import { About } from '@/components/fg/sections/About'
+import { Venture } from '@/components/fg/sections/Venture'
 import { Statement } from '@/components/fg/sections/Statement'
 import { Find } from '@/components/fg/sections/Find'
 import { Stack } from '@/components/fg/sections/Stack'
@@ -37,6 +38,7 @@ export default function Home() {
         <Numbers />
         <GlobalReach />
         <About />
+        <Venture />
         <Statement />
         <Find />
         <Stack />

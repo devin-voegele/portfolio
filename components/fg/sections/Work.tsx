@@ -46,7 +46,7 @@ export function Work() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.1, duration: 0.4 }}
-              className="w-[300px] h-[300px]"
+              className="w-[256px] h-[300px]"
             >
               {p.href ? (
                 <PinContainer title={p.live ? p.live.replace('https://', '') : `/work/${p.title.toLowerCase()}`} href={p.href}>

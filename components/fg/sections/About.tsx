@@ -31,7 +31,8 @@ export function About() {
           <div className="space-y-4 text-zinc-400 text-sm leading-relaxed font-sans">
             <p>
               I&apos;m a developer and creative technologist based in Switzerland, currently in platform development
-              at PwC Switzerland. I build premium web experiences, motorsport media platforms and interactive tools.
+              at PwC Switzerland. I&apos;m also a co-founder of SWAPPD, where I build the whole digital experience. I build
+              premium web experiences, motorsport media platforms and interactive tools.
             </p>
             <p>
               My work spans the full stack and into the platform — clean interfaces and motion on the front; cloud,

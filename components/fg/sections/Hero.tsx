@@ -50,8 +50,8 @@ export function Hero() {
           className="text-zinc-400 text-sm md:text-base max-w-xl leading-relaxed font-sans -mt-2"
           style={{ textShadow: '0 0 14px #000, 0 0 5px #000' }}
         >
-          Platform developer at PwC Switzerland. I build fast, considered interfaces — and the cloud, identity and
-          automation underneath them.
+          Platform developer at PwC Switzerland and co-founder of SWAPPD. I build fast, considered interfaces — and the
+          cloud, identity and automation underneath them.
         </motion.p>
 
         <motion.div

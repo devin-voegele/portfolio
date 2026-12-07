@@ -79,7 +79,7 @@ const jsonLd = {
       "@type": "Person",
       "@id": "https://www.voegele.dev/#person",
       "name": "Devin Vögele",
-      "alternateName": "Devin Voegele",
+      "alternateName": ["Devin Voegele", "Devin Vogele"],
       "givenName": "Devin",
       "familyName": "Vögele",
       "birthDate": "2008-12-01",
@@ -108,6 +108,17 @@ const jsonLd = {
         "Motion Design", "Motorsport Media"
       ],
       "mainEntityOfPage": { "@id": "https://www.voegele.dev/#profilepage" }
+    },
+    {
+      // same @id as swappd.ch's own graph, so both sites describe one entity
+      "@type": "Organization",
+      "@id": "https://swappd.ch/#org",
+      "name": "SWAPPD",
+      "url": "https://swappd.ch/",
+      "description": "Swiss project connecting athletes with brands through sponsorships built on fit, not follower counts.",
+      "foundingDate": "2026",
+      "foundingLocation": { "@type": "Country", "name": "Switzerland" },
+      "founder": { "@id": "https://www.voegele.dev/#person" }
     },
     {
       "@type": "WebSite",

@@ -13,6 +13,14 @@ export interface Project {
 
 export const projects: Project[] = [
   {
+    title: 'SWAPPD',
+    desc: 'Co-founder and developer. Sponsorship for athletes and brands, built on fit rather than follower counts: the story site and the app.',
+    stack: ['WebGL', 'GSAP', 'Next.js'],
+    year: '2026',
+    href: '/work/swappd',
+    live: 'https://swappd.ch',
+  },
+  {
     title: 'Metafix',
     desc: 'Technical SEO fixes delivered as pull requests: audits a live Next.js site and opens a PR with the fixes.',
     stack: ['Next.js', 'TypeScript', 'ts-morph'],

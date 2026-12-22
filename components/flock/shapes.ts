@@ -16,14 +16,14 @@ export const MAX_BIRDS = SIDE * SIDE
 export const PATH_ROWS = 16
 export const PATH_COLS = 128
 
-const HOVER = 0
+export const HOVER = 0
 const PERCH = 1
 const FLOW = 2
-const ROAM = 3
+export const ROAM = 3
 
-const pack = (mode: number, tint: number, px: number) => mode * 4 + tint + Math.min(158, px) / 160
+export const pack = (mode: number, tint: number, px: number) => mode * 4 + tint + Math.min(158, px) / 160
 
-function rng(seed: number) {
+export function rng(seed: number) {
   let a = seed
   return () => {
     a = (a + 0x6d2b79f5) | 0
@@ -88,7 +88,7 @@ const inside = (pts: Pt[], x: number, y: number) => {
  * Even coverage: one jittered point per grid cell that lands on the shape. The
  * cell size is searched so the number of cells matches the number of birds.
  */
-function scatter(n: number, w: number, h: number, hit: (x: number, y: number) => boolean, rnd: () => number): Pt[] {
+export function scatter(n: number, w: number, h: number, hit: (x: number, y: number) => boolean, rnd: () => number): Pt[] {
   let lo = 0.5
   let hi = Math.max(w, h)
   let best: Pt[] = []

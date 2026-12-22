@@ -9,6 +9,10 @@ export interface Spot {
   form: FormName
   /** contain: keep the sign's proportions. fill: stretch to the box (name, wires). */
   fit: 'contain' | 'fill'
+  /** beats every other spot, wherever it is on screen (the finder) */
+  first?: boolean
+  /** bump to have this spot alone measured again */
+  rev?: number
 }
 
 export const flock = {
@@ -54,4 +58,4 @@ export function hush(on: boolean) {
   quiet = on
   tell()
 }
-export const isQuiet = () => quiet
+export const isQuiet = () => quiet && ![...flock.spots].some((s) => s.first)

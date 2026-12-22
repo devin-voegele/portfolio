@@ -27,7 +27,7 @@ export const SIM_FRAG = /* glsl */ `
   uniform vec4 uInfo[16];
   uniform vec4 uAncA, uAncB;       // centre xy, half size xy (world)
   uniform vec2 uMoveA, uMoveB;     // how far each anchor moved this frame
-  uniform float uT, uDt, uFlowT, uFlowDt, uProg;
+  uniform float uT, uDt, uFlowT, uFlowDt, uProg, uHaste;
   uniform vec4 uRoam;              // centre xy, half size xy
   uniform float uRoamZ;
   uniform vec3 uRules;             // separation, alignment, cohesion
@@ -99,8 +99,8 @@ export const SIM_FRAG = /* glsl */ `
     float L = length(d);
     float near = 1.0 - smoothstep(0.25, 2.0, L);
 
-    vec3 want = d * mix(2.4, 7.0, near);
-    float vmax = 8.0 + r.y * 4.0;
+    vec3 want = d * mix(2.4, 7.0, near) * uHaste;
+    float vmax = (8.0 + r.y * 4.0) * uHaste;
     want *= min(1.0, vmax / max(length(want), 1e-4));
     want += drive;
 
@@ -115,7 +115,7 @@ export const SIM_FRAG = /* glsl */ `
       want += vec3(sin(uT * 3.1 + r.x * 90.0), cos(uT * 2.7 + r.y * 90.0), sin(uT * 2.3 + r.z * 90.0)) * wild * 3.2;
     }
 
-    V.xyz = mix(V.xyz, want, 1.0 - exp(-mix(2.6, 9.0, near) * uDt));
+    V.xyz = mix(V.xyz, want, 1.0 - exp(-mix(2.6, 9.0, near) * uHaste * uDt));
 
     // the pointer is a falcon: close birds get out of the way, faster when it is fast
     vec2 q = P.xy - uPtr.xy;
@@ -131,7 +131,7 @@ export const SIM_FRAG = /* glsl */ `
     V.xyz += vec3(s / max(sl, 0.05) + vec2(0.0, 0.7), r.y - 0.4) * sf * (60.0 + 60.0 * r.z) * uDt;
 
     float sp = length(V.xyz);
-    V.xyz *= min(1.0, 17.0 / max(sp, 1e-4));
+    V.xyz *= min(1.0, 17.0 * uHaste / max(sp, 1e-4));
 
     float settled = mode < 1.5 ? 1.0 - smoothstep(0.05, 0.4, L + sp * 0.03) : 0.0;
     V.w = mix(V.w, settled, 1.0 - exp(-7.0 * uDt));

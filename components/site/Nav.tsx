@@ -1,11 +1,16 @@
 'use client'
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
 import { gsap } from '@/lib/gsap'
 import { Logo } from './Logo'
+
+// The finder loads the first time somebody reaches for it.
+const loadFinder = () => import('./Finder')
+const Finder = dynamic(loadFinder, { ssr: false })
 
 interface Item {
   name: string
@@ -33,6 +38,7 @@ export function Nav() {
   const [open, setOpen] = useState(false)
   const [section, setSection] = useState('')
   const [away, setAway] = useState(false)
+  const [finding, setFinding] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const bar = useRef<HTMLElement>(null)
   const bird = useRef<HTMLSpanElement>(null)
@@ -106,6 +112,34 @@ export function Nav() {
   useLayoutEffect(() => hop(active), [active]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => setOpen(false), [pathname])
+
+  // Ctrl/Cmd K from anywhere, or / when you are not already writing something
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const writing = (e.target as HTMLElement).closest?.('input, textarea, select, [contenteditable]')
+      const k = e.key.toLowerCase() === 'k' && (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey
+      if (!k && (e.key !== '/' || writing || e.ctrlKey || e.metaKey || e.altKey)) return
+      e.preventDefault()
+      setOpen(false)
+      setFinding(true)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+  const find = (
+    <button
+      type="button"
+      onClick={() => setFinding(true)}
+      onPointerEnter={loadFinder}
+      onFocus={loadFinder}
+      aria-haspopup="dialog"
+      aria-keyshortcuts="Control+K Meta+K /"
+      title="Search (Ctrl K)"
+      className="cursor-pointer px-2 py-2 text-base font-medium text-bone min-[900px]:text-[0.95rem]"
+    >
+      Search
+    </button>
+  )
   useEffect(() => {
     if (!open) return
     const prev = document.body.style.overflow
@@ -142,6 +176,7 @@ export function Nav() {
           <Logo size={34} />
         </Link>
 
+        <div className="flex items-center gap-2 min-[900px]:gap-5">
         <nav aria-label="Primary" className="relative hidden min-[900px]:block" onMouseLeave={() => hop(active)}>
           <span ref={bird} aria-hidden className="invisible absolute -top-1 left-0 -ml-2 block">
             <svg width="16" height="10" viewBox="0 0 16 10" className="block">
@@ -166,6 +201,7 @@ export function Nav() {
             ))}
           </ul>
         </nav>
+        {!open && find}
 
         <button
           ref={toggle}
@@ -177,6 +213,7 @@ export function Nav() {
         >
           {open ? 'Close' : 'Menu'}
         </button>
+        </div>
       </div>
 
       <div
@@ -213,6 +250,7 @@ export function Nav() {
           <a className="tlink" href="mailto:devin.voegele@microsun.ch">Email</a>
         </div>
       </div>
+      {finding && <Finder onClose={() => setFinding(false)} />}
     </header>
   )
 }

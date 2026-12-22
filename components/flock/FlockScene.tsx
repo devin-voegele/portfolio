@@ -6,6 +6,7 @@ import * as THREE from 'three'
 import type { PerfTier } from '@/components/providers/PerfProvider'
 import { flock, type Spot } from './store'
 import { buildAtlas, buildForm, MAX_BIRDS, PATH_COLS, PATH_ROWS, SIDE, type Atlas } from './shapes'
+import { wordForm } from './words'
 import { BIRD_FRAG, BIRD_VERT, QUAD_VERT, SIM_FRAG } from './shaders'
 import { SKIES, type SkyName } from './sky'
 
@@ -146,7 +147,7 @@ class Sim {
       uInfo: { value: Array.from({ length: PATH_ROWS }, (_, i) => new THREE.Vector4().fromArray(this.atlas.info, i * 4)) },
       uAncA: { value: v4(0, 0, 1, 1) }, uAncB: { value: v4(0, 0, 1, 1) },
       uMoveA: { value: v2() }, uMoveB: { value: v2() },
-      uT: { value: 0 }, uDt: { value: 0.016 }, uFlowT: { value: 0 }, uFlowDt: { value: 0 }, uProg: { value: 1 },
+      uT: { value: 0 }, uDt: { value: 0.016 }, uFlowT: { value: 0 }, uFlowDt: { value: 0 }, uProg: { value: 1 }, uHaste: { value: 1 },
       uRoam: { value: v4(0, 0, 5, 2.4) }, uRoamZ: { value: -4 },
       uRules: { value: new THREE.Vector3(0.5, 0.5, 0.5) },
       uPtr: { value: v4(99, 99, 0, 1.3) }, uScare: { value: v4(0, 0, 1, 0) },
@@ -177,16 +178,17 @@ class Sim {
     if (!spot || spot.form === 'murmur') return this.roam
     const key = spot.fit === 'fill' ? spot.el : spot.form
     const hit = this.forms.get(key)
-    if (hit && hit.version === flock.version) return hit.tex
-    const data = buildForm(spot.form, spot, this.count, this.atlas, this.unit)
+    const version = flock.version * 1e5 + (spot.rev ?? 0)
+    if (hit && hit.version === version) return hit.tex
+    const data = spot.form === 'word' ? wordForm(spot.el, this.count, this.unit) : buildForm(spot.form, spot, this.count, this.atlas, this.unit)
     if (hit) {
       ;(hit.tex.image.data as unknown as Float32Array).set(data)
       hit.tex.needsUpdate = true
-      hit.version = flock.version
+      hit.version = version
       return hit.tex
     }
     const tex = floatTex(data, SIDE, SIDE)
-    this.forms.set(key, { tex, version: flock.version })
+    this.forms.set(key, { tex, version })
     return tex
   }
 
@@ -194,6 +196,7 @@ class Sim {
     let best: Spot | null = null
     let score = Infinity
     for (const s of flock.spots) {
+      if (s.first) return s
       const r = s.el.getBoundingClientRect()
       const seen = Math.min(r.bottom, vh) - Math.max(r.top, 0)
       if (!r.height || seen < Math.min(r.height, vh) * 0.3) continue
@@ -239,7 +242,7 @@ class Sim {
       this.last.b = null
       this.b = next
       this.prog = 0
-      this.duration = this.age < 1 ? 2.6 : 1.7
+      this.duration = next?.first ? 0.7 : this.age < 1 ? 2.6 : 1.7
     }
     u.uA.value = this.form(this.a)
     u.uB.value = this.form(this.b)
@@ -247,6 +250,7 @@ class Sim {
     this.anchor(this.b, 'b', w, h)
     this.prog = Math.min(1.2, this.prog + dt / this.duration)
     u.uProg.value = this.prog
+    u.uHaste.value = THREE.MathUtils.damp(u.uHaste.value, this.b?.first ? 1.9 : 1, 5, dt) // keep up with typing
 
     // scrolling makes streams run faster and the camera lean
     const y = window.scrollY
@@ -282,7 +286,8 @@ class Sim {
     sc.power = sc.power < 0.02 ? 0 : sc.power * Math.exp(-6 * dt)
 
     // sky
-    const sky = (document.documentElement.dataset.sky as SkyName) || 'night'
+    const root = document.documentElement.dataset
+    const sky = root.finding === undefined ? (root.sky as SkyName) || 'night' : 'night'
     ;(u.uSky.value as THREE.Vector3).lerp(hex(SKIES[sky] ?? SKIES.night), 1 - Math.exp(-4 * dt))
     u.uInk.value = THREE.MathUtils.damp(u.uInk.value, sky === 'violet' ? 1 : 0, 4, dt)
     u.uAlive.value = Math.min(1, u.uAlive.value + dt / 0.5)

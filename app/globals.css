@@ -42,6 +42,8 @@
 html[data-sky='plum'] { --sky: #170c33; }
 html[data-sky='petrol'] { --sky: #06211e; }
 html[data-sky='violet'] { --sky: #7043ec; --line: rgba(255, 255, 255, 0.55); --logo-accent: #0b0912; }
+/* searching: the page steps back and leaves its sky to the birds */
+html[data-finding] { --sky: var(--night); --line: rgba(239, 232, 216, 0.2); --logo-accent: var(--violet); overflow: hidden; scrollbar-gutter: stable; }
 
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -82,7 +84,22 @@ section[id] { scroll-margin-top: 4rem; }
   .flock-fallback { transition: opacity 0.6s linear; }
   html[data-flock='on'] .flock-fallback { opacity: 0; }
   html[data-flock='none'] .needs-flock { display: none; }
-  .page { position: relative; z-index: 1; }
+  .page { position: relative; z-index: 1; transition: opacity 0.3s linear; }
+  html[data-finding] .page { opacity: 0; transition-duration: 0.15s; }
+  html[data-finding] [data-site-header] { background: none; }
+  html[data-finding] [data-site-header] > div { visibility: hidden; }
+
+  /* ── The finder ────────────────────────────────────────────────────────
+     One word in two layers with identical metrics: letters the flock sits on,
+     and the real input above them, which only shows its caret. */
+  .finder { position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; color: var(--bone); overflow-y: auto; overscroll-behavior: contain; }
+  .finder::backdrop { background: none; }
+  .finder-word { position: relative; height: clamp(6.5rem, min(20vw, 27svh), 15rem); font-family: var(--font-display-src), sans-serif; font-weight: 800; font-kerning: none; font-size: 100px; line-height: 1; white-space: pre; }
+  .finder-word > * { position: absolute; inset: 0; display: flex; align-items: flex-end; }
+  .finder-word input { width: 100%; height: 1em; top: auto; bottom: 0; padding: 0; border: 0; border-radius: 0; background: none; outline: 0; appearance: none; font: inherit; font-kerning: none; letter-spacing: 0; text-transform: uppercase; color: transparent; caret-color: var(--straw); }
+  .finder-word input::placeholder { color: rgba(239, 232, 216, 0.3); opacity: 1; }
+  .finder-word input::-webkit-search-cancel-button { display: none; }
+  html[data-flock='on'] .finder-word [data-letter] { opacity: 0.12; }
 
   /* ── The name ──────────────────────────────────────────────────────────
      Width in em of VÖGELE at each cut: 2.25 (62.5%), 3.87 (100%), 4.96 (125%).

@@ -140,6 +140,15 @@ const Flock = (
       single bird.
     </p>
 
+    <h2>Search that the birds write</h2>
+    <p>
+      Press <code>Ctrl K</code> or <code>/</code> and type. Each letter gets its own squad: birds drop out of the
+      background to fill it, and fly off when you delete it, while the letters around it stay put. That works because
+      every glyph is sampled once, in an order where any first part is already evenly spread, so a squad can shrink
+      without a reshuffle. The results come from the same lists the pages are built from, and typos are forgiven only
+      when nothing matches as typed.
+    </p>
+
     <h2>Steering, not tweening</h2>
     <p>
       A form is only a texture with one target per bird. Birds steer towards it with limited speed and turning, so

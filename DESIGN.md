@@ -49,3 +49,13 @@ come from (Devin does not want the name translated).
   so it can drop at runtime without rebuilding anything.
 - Full 5,184 birds, reduced 2,700, phones 1,600. DPR 1.5 at most.
 - The loop stops on hidden tabs, on the blog and docs, and while the Signal Pit is on screen.
+
+## The finder
+
+Search that the birds write. Opens from "Search" in the nav, Ctrl/Cmd K or `/`. The page
+fades out, the sky goes to night, and every typed letter gets its own squad of birds
+(`components/flock/words.ts`); deleting a letter sends its birds back into the murmuration.
+Results come from the same lists the pages use (`lib/find.ts`), forgive typos and umlauts,
+and update instantly: only the birds move, never the list. Pages without a flock (blog, docs, lab) get plain letters,
+as does anyone without WebGL or with reduced motion. No shareable query URL on purpose, so
+nobody can link to this site "writing" something for them.

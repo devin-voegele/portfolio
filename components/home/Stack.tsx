@@ -3,14 +3,8 @@ import { Chapter } from '@/components/site/Chapter'
 import { Wing } from '@/components/site/Wing'
 import { Wire } from '@/components/site/Wire'
 import { FlockSpot } from '@/components/flock/FlockSpot'
+import { stack } from '@/lib/stack'
 
-// Grouped the way I actually work; every item here is something I use.
-const groups = [
-  { title: 'Frontend', items: ['Next.js', 'React', 'TypeScript', 'Tailwind'] },
-  { title: 'Cloud and DevOps', items: ['Docker', 'Kubernetes', 'CI/CD', 'AWS', 'Azure'] },
-  { title: 'Platform and identity', items: ['Entra ID', 'Python', 'BPMN'] },
-  { title: 'Creative', items: ['Three.js', 'WebGL'] },
-]
 
 export function Stack() {
   return (
@@ -19,7 +13,7 @@ export function Stack() {
       <p className="lead mt-6 max-w-[30em] text-mist">Interfaces, infrastructure and identity: the tools I reach for every day.</p>
       <FlockSpot form="wires" fit="fill" className="mt-8">
         <dl>
-          {groups.map((g) => (
+          {stack.map((g) => (
             <Fragment key={g.title}>
               <div className="flex flex-col gap-x-[5vw] gap-y-2 pb-11 pt-10 md:pb-[1.4rem] md:flex-row md:items-end md:justify-between md:pt-20">
                 <dt data-no-perch className="w-fit shrink-0 text-mist">{g.title}</dt>

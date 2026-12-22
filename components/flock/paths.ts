@@ -25,7 +25,7 @@ export interface FlowPath {
 }
 
 export type SignName = 'uncappd' | 'metafix' | 'formulagod' | 'getmoneymap' | 'seo'
-export type FormName = SignName | 'classified' | 'mark' | 'name' | 'wires' | 'murmur'
+export type FormName = SignName | 'classified' | 'mark' | 'name' | 'wires' | 'murmur' | 'word'
 
 const TAU = Math.PI * 2
 

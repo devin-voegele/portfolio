@@ -7,32 +7,16 @@ import { useDocsBase, docHref } from '@/components/docs/DocsBase'
 export function DocPager({ prev, next }: { prev?: DocPage; next?: DocPage }) {
   const base = useDocsBase()
   if (!prev && !next) return null
-
+  const link = (p: DocPage, label: string, right = false) => (
+    <Link href={docHref(base, p.slug)} className={`group block py-5 no-underline ${right ? 'ml-auto text-right' : ''}`}>
+      <span className="block text-[0.95rem] text-mist">{label}</span>
+      <span className="mt-0.5 block text-lg font-semibold transition-colors duration-150 group-hover:text-straw">{p.title}</span>
+    </Link>
+  )
   return (
-    <nav
-      className="mt-12 pt-6 grid grid-cols-2 gap-4"
-      style={{ borderTop: '1px solid var(--border)' }}
-    >
-      <div>
-        {prev && (
-          <Link href={docHref(base, prev.slug)} className="lq lq-hover block p-4" style={{ textDecoration: 'none' }}>
-            <span className="font-mono block mb-1" style={{ fontSize: '0.6rem', letterSpacing: '0.16em', color: 'var(--text-muted)' }}>
-              ← PREVIOUS
-            </span>
-            <span style={{ color: 'var(--text-primary)', fontWeight: 600, fontSize: '0.9rem' }}>{prev.title}</span>
-          </Link>
-        )}
-      </div>
-      <div className="text-right">
-        {next && (
-          <Link href={docHref(base, next.slug)} className="lq lq-hover block p-4" style={{ textDecoration: 'none' }}>
-            <span className="font-mono block mb-1" style={{ fontSize: '0.6rem', letterSpacing: '0.16em', color: 'var(--text-muted)' }}>
-              NEXT →
-            </span>
-            <span style={{ color: 'var(--text-primary)', fontWeight: 600, fontSize: '0.9rem' }}>{next.title}</span>
-          </Link>
-        )}
-      </div>
+    <nav aria-label="Previous and next page" className="mt-14 flex justify-between gap-8 border-t border-[var(--line)]">
+      {prev && link(prev, 'Previous')}
+      {next && link(next, 'Next', true)}
     </nav>
   )
 }

@@ -1,15 +1,17 @@
 'use client'
 
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { usePerfMode } from '@/components/providers/PerfProvider'
+import { hush } from '@/components/flock/store'
 import type { World, RigidBody } from '@dimforge/rapier3d-compat'
 
 /**
- * SIGNAL PIT — the hero's signal-grid interaction language, given mass.
+ * SIGNAL PIT: something to throw around.
  *
  * Three.js renders an instanced pit of spheres/cubes in the site palette;
  * Rapier (WASM) runs the physics. The cursor is a force field, a click is
- * a shockwave, gravity can be flipped. Same perf discipline as the hero:
+ * a shockwave, gravity can be flipped. The flock is paused while the pit is
+ * on screen, so only one scene ever runs. Same discipline inside:
  * when every body falls asleep and the pointer is idle, the rAF loop
  * CANCELS ITSELF and the scene costs nothing until you touch it again.
  *
@@ -17,7 +19,7 @@ import type { World, RigidBody } from '@dimforge/rapier3d-compat'
  * ~1.5 MB physics/3D chunk only ever loads on /lab.
  */
 
-const PALETTE = ['#ffffff', '#a78bfa', '#a1a1aa', '#7043ec', '#71717a']
+const PALETTE = ['#efe8d8', '#7043ec', '#a78bfa', '#4fc9ae', '#efe8d8', '#4a4063', '#f2cc5c']
 const ARENA = { hx: 6.5, hz: 4.5, wallH: 11 }
 const POINTER_RADIUS = 3.4
 const POINTER_FORCE = 5.5
@@ -33,8 +35,6 @@ interface PitApi {
 export function SignalPit({ height = 'min(70vh, 660px)' }: { height?: string }) {
   const hostRef = useRef<HTMLDivElement>(null)
   const apiRef = useRef<PitApi | null>(null)
-  const statusRef = useRef<HTMLSpanElement>(null)
-  const fpsRef = useRef<HTMLSpanElement>(null)
   const tier = usePerfMode()
   const [flipped, setFlipped] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -81,7 +81,7 @@ export function SignalPit({ height = 'min(70vh, 660px)' }: { height?: string }) 
       host.appendChild(renderer.domElement)
 
       const scene = new THREE.Scene()
-      const fog = new THREE.Fog(0x000000, 18, 34)
+      const fog = new THREE.Fog(0x0b0912, 18, 34)
       scene.fog = fog
 
       const camera = new THREE.PerspectiveCamera(
@@ -100,7 +100,7 @@ export function SignalPit({ height = 'min(70vh, 660px)' }: { height?: string }) 
         camera.aspect = aspect
         const vHalf = THREE.MathUtils.degToRad(camera.fov / 2)
         const hHalf = Math.atan(Math.tan(vHalf) * aspect)
-        camBaseZ = Math.max(12.5, (ARENA.hx + 1.6) / Math.tan(hHalf))
+        camBaseZ = Math.max(9.6, (ARENA.hx + 1.6) / Math.tan(hHalf))
         camBaseY = 5 + camBaseZ * 0.2
         fog.near = camBaseZ * 1.4
         fog.far = camBaseZ * 2.7
@@ -129,24 +129,17 @@ export function SignalPit({ height = 'min(70vh, 660px)' }: { height?: string }) 
       scene.add(rim)
 
       // ── Arena visuals ───────────────────────────────────────────
-      const floorMat = new THREE.MeshStandardMaterial({ color: 0x0a0a0a, roughness: 0.92, metalness: 0.18 })
+      const floorMat = new THREE.MeshStandardMaterial({ color: 0x171126, roughness: 0.92, metalness: 0.18 })
       const floor = new THREE.Mesh(new THREE.BoxGeometry(ARENA.hx * 2, 0.5, ARENA.hz * 2), floorMat)
       floor.position.y = -0.25
       floor.receiveShadow = full
       scene.add(floor)
 
-      const grid = new THREE.GridHelper(ARENA.hx * 2, 13, 0x2a2a2e, 0x161618)
+      const grid = new THREE.GridHelper(ARENA.hx * 2, 13, 0x3a2d63, 0x241c3d)
       grid.position.y = 0.012
       ;(grid.material as InstanceType<typeof THREE.Material>).transparent = true
       ;(grid.material as InstanceType<typeof THREE.Material>).opacity = 0.5
       scene.add(grid)
-
-      const cage = new THREE.LineSegments(
-        new THREE.EdgesGeometry(new THREE.BoxGeometry(ARENA.hx * 2, ARENA.wallH, ARENA.hz * 2)),
-        new THREE.LineBasicMaterial({ color: 0x7043ec, transparent: true, opacity: 0.16 }),
-      )
-      cage.position.y = ARENA.wallH / 2
-      scene.add(cage)
 
       // ── Physics world ───────────────────────────────────────────
       const world: World = new RAPIER.World({ x: 0, y: -9.81, z: 0 })
@@ -240,15 +233,6 @@ export function SignalPit({ height = 'min(70vh, 660px)' }: { height?: string }) 
       // ── Sleep/wake loop control ─────────────────────────────────
       let raf = 0
       let running = false
-      let frames = 0
-      let fpsT = performance.now()
-
-      const setStatus = (live: boolean) => {
-        if (statusRef.current) statusRef.current.textContent = live ? '● LIVE' : '○ IDLE'
-        if (statusRef.current) statusRef.current.style.color = live ? '#4ade80' : '#7384ab'
-        if (!live && fpsRef.current) fpsRef.current.textContent = '—'
-      }
-
       const loop = () => {
         raf = 0
         const now = performance.now()
@@ -286,19 +270,10 @@ export function SignalPit({ height = 'min(70vh, 660px)' }: { height?: string }) 
 
         renderer.render(scene, camera)
 
-        // fps chip
-        frames++
-        if (now - fpsT > 600) {
-          if (fpsRef.current) fpsRef.current.textContent = `${Math.round((frames * 1000) / (now - fpsT))} FPS`
-          frames = 0
-          fpsT = now
-        }
-
         // sleep: pointer idle + every body asleep → stop the loop
         const pointerActive = now - lastPointerT < 200
         if (!pointerActive && bodies.every((b) => b.isSleeping())) {
           running = false
-          setStatus(false)
           return
         }
         raf = requestAnimationFrame(loop)
@@ -307,9 +282,6 @@ export function SignalPit({ height = 'min(70vh, 660px)' }: { height?: string }) 
       const wake = () => {
         if (running || disposed || !inView) return
         running = true
-        setStatus(true)
-        frames = 0
-        fpsT = performance.now()
         raf = requestAnimationFrame(loop)
       }
 
@@ -349,6 +321,7 @@ export function SignalPit({ height = 'min(70vh, 660px)' }: { height?: string }) 
       let inView = true
       const io = new IntersectionObserver(([entry]) => {
         inView = entry.isIntersecting
+        hush(inView)
         if (!inView) {
           if (raf) cancelAnimationFrame(raf)
           raf = 0
@@ -388,7 +361,6 @@ export function SignalPit({ height = 'min(70vh, 660px)' }: { height?: string }) 
       }
 
       setReady(true)
-      setStatus(true)
       wake()
       // touch devices get a welcome shockwave so the first paint isn't static
       if (coarse && !reduced) {
@@ -402,13 +374,12 @@ export function SignalPit({ height = 'min(70vh, 660px)' }: { height?: string }) 
         document.removeEventListener('visibilitychange', onVis)
         ro.disconnect()
         io.disconnect()
+        hush(false)
         world.free()
         sphereGeo.dispose()
         boxGeo.dispose()
         bodyMat.dispose()
         floorMat.dispose()
-        cage.geometry.dispose()
-        ;(cage.material as InstanceType<typeof THREE.Material>).dispose()
         grid.geometry.dispose()
         ;(grid.material as InstanceType<typeof THREE.Material>).dispose()
         renderer.dispose()
@@ -423,85 +394,21 @@ export function SignalPit({ height = 'min(70vh, 660px)' }: { height?: string }) 
     }
   }, [tier])
 
-  const chipStyle: CSSProperties = {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '0.45rem',
-    padding: '0.4rem 0.8rem',
-    fontSize: '0.66rem',
-    letterSpacing: '0.14em',
-    textTransform: 'uppercase',
-    color: 'var(--text-secondary)',
-    borderRadius: '0.65rem',
-  }
-  const btnStyle: CSSProperties = {
-    ...chipStyle,
-    cursor: 'pointer',
-    color: 'var(--text-primary)',
-    background: 'transparent',
-    border: 'none',
-    transition: 'transform 0.25s var(--ease-out-expo)',
-  }
-
   return (
-    <div className="lq relative overflow-hidden" style={{ width: '100%' }}>
-      {/* Canvas host */}
-      <div
-        ref={hostRef}
-        style={{
-          width: '100%',
-          height,
-          minHeight: '420px',
-          cursor: 'crosshair',
-          // pan-y: vertical swipes keep scrolling the page on touch —
-          // horizontal drags and taps go to the physics.
-          touchAction: 'pan-y',
-        }}
-      />
+    <div className="relative w-full">
+      {/* pan-y: vertical swipes keep scrolling the page, taps and sideways drags go to the physics */}
+      <div ref={hostRef} className="min-h-[420px] w-full cursor-crosshair touch-pan-y" style={{ height }} />
 
       {failed && (
-        <div className="absolute inset-0 flex items-center justify-center font-mono text-sm" style={{ color: 'var(--text-muted)' }}>
-          WebGL unavailable — the pit needs a GPU.
-        </div>
+        <p className="absolute inset-0 flex items-center justify-center text-mist">The pit needs WebGL, which this browser has turned off.</p>
       )}
 
-      {/* HUD */}
-      <div className="absolute top-3 left-3 lq font-mono hidden sm:inline-flex" style={chipStyle}>
-        {'// SIGNAL PIT — THREE.JS × RAPIER'}
-      </div>
-      <div className="absolute top-3 right-3 flex gap-2">
-        <span className="lq font-mono" style={chipStyle}>
-          <span ref={statusRef} style={{ color: '#4ade80' }}>● LIVE</span>
-        </span>
-        <span className="lq font-mono" style={{ ...chipStyle, minWidth: '4.6rem', justifyContent: 'center' }}>
-          <span ref={fpsRef}>—</span>
-        </span>
-      </div>
-      <div className="absolute bottom-3 left-3 lq font-mono hidden sm:flex" style={chipStyle}>
-        MOVE — FORCE FIELD · CLICK — SHOCKWAVE
-      </div>
-      <div className="absolute bottom-3 right-3 flex gap-2">
-        <button
-          type="button"
-          className="lq font-mono"
-          style={btnStyle}
-          disabled={!ready}
-          onClick={() => apiRef.current?.reset()}
-          onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.transform = 'translateY(-2px)')}
-          onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.transform = '')}
-        >
-          ↺ RESET
+      <div className="absolute bottom-4 right-4 flex gap-2">
+        <button type="button" className="blade blade-ghost" disabled={!ready} onClick={() => apiRef.current?.reset()}>
+          <span>Drop again</span>
         </button>
-        <button
-          type="button"
-          className="lq font-mono"
-          style={{ ...btnStyle, color: flipped ? '#a78bfa' : 'var(--text-primary)' }}
-          disabled={!ready}
-          onClick={() => setFlipped(apiRef.current?.flipGravity() ?? false)}
-          onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.transform = 'translateY(-2px)')}
-          onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.transform = '')}
-        >
-          {flipped ? '⇣ GRAVITY: UP' : '⇡ FLIP GRAVITY'}
+        <button type="button" className="blade blade-ghost" disabled={!ready} aria-pressed={flipped} onClick={() => setFlipped(apiRef.current?.flipGravity() ?? false)}>
+          <span>{flipped ? 'Gravity down' : 'Gravity up'}</span>
         </button>
       </div>
     </div>

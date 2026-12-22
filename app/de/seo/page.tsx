@@ -2,8 +2,6 @@ import type { Metadata } from 'next'
 import { pageMetadata } from '@/lib/seo'
 import { SeoLanding } from '@/components/seo/SeoLanding'
 import { SEO_LANGUAGES, seoJsonLd, seoMeta } from '@/components/seo/schema'
-import { Footer } from '@/components/sections/Footer'
-import { SocialDock } from '@/components/fg/SocialDock'
 
 export const metadata: Metadata = pageMetadata({ ...seoMeta.de, languages: SEO_LANGUAGES })
 
@@ -11,16 +9,12 @@ export const metadata: Metadata = pageMetadata({ ...seoMeta.de, languages: SEO_L
 // screen readers and translation prompts. Google reads hreflang + the text.
 export default function SeoPageDe() {
   return (
-    <div lang="de-CH" className="bg-black text-white min-h-screen overflow-x-hidden">
+    <div lang="de-CH">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(seoJsonLd('de')).replace(/</g, '\\u003c') }}
       />
-      <SocialDock />
-      <main>
-        <SeoLanding lang="de" />
-      </main>
-      <Footer />
+      <SeoLanding lang="de" />
     </div>
   )
 }

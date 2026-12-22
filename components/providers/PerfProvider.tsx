@@ -28,24 +28,33 @@ export function PerfProvider({ children }: { children: React.ReactNode }) {
       typeof navigator.hardwareConcurrency === 'number' &&
       navigator.hardwareConcurrency <= 4
 
-    // FPS sample over ~60 frames
-    let frames = 0
-    const start = performance.now()
-    let raf = 0
+    if (lowCores) {
+      setTier('reduced')
+      return
+    }
 
+    // Median of 60 frames, once loading has calmed down: a mean would count the
+    // hiccups of hydration against perfectly fast machines.
+    const gaps: number[] = []
+    let last = 0
+    let raf = 0
     const sample = (now: number) => {
-      frames++
-      if (frames < 60) {
+      if (last) gaps.push(now - last)
+      last = now
+      if (gaps.length < 60) {
         raf = requestAnimationFrame(sample)
         return
       }
-      const fps = (frames / (now - start)) * 1000
-      const next: PerfTier = fps < 50 || lowCores ? 'reduced' : 'full'
-      setTier(next)
+      const median = gaps.sort((a, b) => a - b)[30]
+      // battery savers cap the page at 30 fps; that is a setting, not a slow machine
+      const capped = median > 31 && median < 36
+      if (median > 20 && !capped) setTier('reduced')
     }
-
-    raf = requestAnimationFrame(sample)
-    return () => cancelAnimationFrame(raf)
+    const timer = window.setTimeout(() => (raf = requestAnimationFrame(sample)), 1500)
+    return () => {
+      clearTimeout(timer)
+      cancelAnimationFrame(raf)
+    }
   }, [])
 
   return <PerfContext.Provider value={tier}>{children}</PerfContext.Provider>

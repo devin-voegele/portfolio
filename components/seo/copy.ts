@@ -49,13 +49,13 @@ export const en: SeoCopy = {
     wrong: 'Graphic designer',
     right: 'Software developer',
     url: 'https://www.yoursite.com',
-    title: 'Your Name — What You Actually Do',
+    title: 'Your Name - What You Actually Do',
   },
   hero: {
     pill: 'SEO Services in Switzerland',
     titleTop: 'Get',
     titleCover: 'Found.',
-    titleClass: 'text-[clamp(3rem,9vw,7.5rem)]',
+    titleClass: 'text-[clamp(3.2rem,18vw,5rem)] md:text-[clamp(5rem,11.5vw,13rem)]',
     tagline:
       'Technical SEO for businesses and for people. I fix what keeps Google from understanding your site, and I make sure your name leads to you. Based in Switzerland, working in German and English.',
     primary: 'Get Found',
@@ -191,13 +191,13 @@ export const de: SeoCopy = {
     wrong: 'Grafikdesigner',
     right: 'Softwareentwickler',
     url: 'https://www.ihre-website.ch',
-    title: 'Ihr Name — was Sie wirklich tun',
+    title: 'Ihr Name - was Sie wirklich tun',
   },
   hero: {
     pill: 'SEO-Dienstleistungen in der Schweiz',
     titleTop: 'Gefunden',
     titleCover: 'werden.',
-    titleClass: 'text-[clamp(2.1rem,11vw,2.6rem)] sm:text-[clamp(2.6rem,6.4vw,5.5rem)]',
+    titleClass: 'text-[12.2vw] md:text-[clamp(3.4rem,7.6vw,8.6rem)]',
     tagline:
       'Technisches SEO für Unternehmen und Privatpersonen. Ich behebe, was Google daran hindert, Ihre Website zu verstehen, und sorge dafür, dass Ihr Name zu Ihnen führt. Aus der Schweiz, auf Deutsch und Englisch.',
     primary: 'Anfrage senden',

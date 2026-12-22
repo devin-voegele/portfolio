@@ -23,12 +23,13 @@ export const docsNav: DocSection[] = [
   {
     title: 'The Site',
     pages: [
-      { slug: 'architecture', title: 'Architecture', description: 'How voegele.dev is structured — Next.js App Router, routes, and stack.' },
-      { slug: 'performance', title: 'Performance Model', description: 'Hardware tiering and the sleep-when-idle rule every effect obeys.' },
-      { slug: 'liquid-glass', title: 'Liquid Glass', description: 'The translucent card system, its specular rim, and the cursor-tracked shine.' },
-      { slug: 'signal-grid', title: 'Signal Grid', description: 'The interactive dot-field behind the hero.' },
+      { slug: 'architecture', title: 'Architecture', description: 'How voegele.dev is structured: Next.js App Router, routes, and stack.' },
+      { slug: 'the-flock', title: 'The Flock', description: 'Thousands of birds on the GPU: how the site’s one big scene works.' },
+      { slug: 'performance', title: 'Performance Model', description: 'One scene at a time, sized to the machine it runs on.' },
+      { slug: 'liquid-glass', title: 'Liquid Glass', description: 'Retired: the translucent cards of the 2026 summer design.' },
+      { slug: 'signal-grid', title: 'Signal Grid', description: 'Retired: the dot field that used to sit behind the hero.' },
       { slug: 'signal-pit', title: 'Signal Pit', description: 'A Three.js × Rapier physics sandbox that costs nothing when idle.' },
-      { slug: 'motion', title: 'Motion & Scroll', description: 'GSAP, Lenis, scrubbed effects and the scroll-reveal system.' },
+      { slug: 'motion', title: 'Motion & Scroll', description: 'GSAP, Lenis, and headlines that spread their wings.' },
       { slug: 'seo', title: 'SEO & Metadata', description: 'The JSON-LD entity graph, sitemaps, and the knowledge-panel strategy.' },
     ],
   },

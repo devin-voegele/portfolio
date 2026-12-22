@@ -8,16 +8,15 @@ const data: CaseStudyData = {
   year: '2025',
   role: 'Design & development',
   summary:
-    'A personal-finance visualization platform — interactive data mapping and budget tracking that makes money flows visible instead of abstract.',
+    'A personal-finance visualization platform: interactive data mapping and budget tracking that makes money flows visible instead of abstract.',
   stack: ['Next.js', 'TypeScript', 'Tailwind CSS'],
-  status: 'Live',
-  url: 'https://getmoneymap.org',
+  status: 'Finished, currently offline',
   sections: [
     {
       heading: 'What it is',
       paragraphs: [
         'GetMoneyMap turns personal finances into something you can actually see: interactive visualizations of where money comes from and where it goes, paired with budget tracking. The core idea is that a picture of your cash flow beats a table of transactions.',
-        'It is live at getmoneymap.org.',
+        'It ran in public for a while. There is no live version at the moment.',
       ],
     },
     {
@@ -29,7 +28,7 @@ const data: CaseStudyData = {
     {
       heading: 'Engineering',
       paragraphs: [
-        'Next.js and TypeScript end to end, with Tailwind for the interface. Strong typing matters more than usual in a finance tool — the data model is typed all the way from input to visualization, which keeps the charts honest.',
+        'Next.js and TypeScript end to end, with Tailwind for the interface. Strong typing matters more than usual in a finance tool: the data model is typed all the way from input to visualization, which keeps the charts honest.',
       ],
     },
   ],
@@ -41,7 +40,7 @@ const data: CaseStudyData = {
 }
 
 export const metadata: Metadata = pageMetadata({
-  title: 'GetMoneyMap — Case Study',
+  title: 'GetMoneyMap - Case Study',
   description: data.summary,
   path: `/work/${data.slug}`,
 })

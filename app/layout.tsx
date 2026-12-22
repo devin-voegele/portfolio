@@ -1,11 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { geistSans, geistMono, calSans, heroFont } from "./fonts";
+import { geistSans, geistMono, display } from "./fonts";
 import "./globals.css";
 import { PerfProvider } from "@/components/providers/PerfProvider";
-import { Nav } from "@/components/fg/Nav";
+import { Nav } from "@/components/site/Nav";
+import { FlockStage } from "@/components/flock/FlockStage";
 
 export const viewport: Viewport = {
-  themeColor: "#000000",
+  themeColor: "#0b0912",
 };
 
 export const metadata: Metadata = {
@@ -110,12 +111,13 @@ const jsonLd = {
       "mainEntityOfPage": { "@id": "https://www.voegele.dev/#profilepage" }
     },
     {
-      // same @id as swappd.ch's own graph, so both sites describe one entity
+      // same @id as uncappd.ch's own graph, so both sites describe one entity
       "@type": "Organization",
-      "@id": "https://swappd.ch/#org",
-      "name": "SWAPPD",
-      "url": "https://swappd.ch/",
-      "description": "Swiss project connecting athletes with brands through sponsorships built on fit, not follower counts.",
+      "@id": "https://uncappd.ch/#org",
+      "name": "UNCAPPD",
+      "alternateName": "Swappd",
+      "url": "https://uncappd.ch/",
+      "description": "Swiss project connecting athletes with brands through sports sponsorships built on fit, not follower counts.",
       "foundingDate": "2026",
       "foundingLocation": { "@type": "Country", "name": "Switzerland" },
       "founder": { "@id": "https://www.voegele.dev/#person" }
@@ -144,14 +146,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${calSans.variable} ${heroFont.variable}`}>
+    <html lang="en" data-sky="night" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable} ${display.variable}`}>
       <body className="antialiased">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
         />
-        <Nav />
-        <PerfProvider>{children}</PerfProvider>
+        <PerfProvider>
+          <FlockStage />
+          <Nav />
+          <div className="page">{children}</div>
+        </PerfProvider>
       </body>
     </html>
   );

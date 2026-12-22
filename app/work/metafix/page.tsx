@@ -10,8 +10,14 @@ const data: CaseStudyData = {
   summary:
     'Technical SEO fixes delivered as pull requests: Metafix crawls a live Next.js site, finds what is broken and opens a PR with the fix.',
   stack: ['Next.js', 'TypeScript', 'ts-morph', 'Postgres', 'Drizzle', 'Cheerio'],
-  status: 'Live',
+  status: 'Live, pull requests in private beta',
   url: 'https://www.metafix.dev',
+  cover: {
+    src: '/work/metafix.webp',
+    alt: 'The Metafix homepage with the field to enter a site and start an audit',
+    width: 1582,
+    height: 1000,
+  },
   sections: [
     {
       heading: 'What it is',
@@ -44,7 +50,7 @@ const data: CaseStudyData = {
 }
 
 export const metadata: Metadata = pageMetadata({
-  title: 'Metafix — Case Study',
+  title: 'Metafix - Case Study',
   description: data.summary,
   path: `/work/${data.slug}`,
 })

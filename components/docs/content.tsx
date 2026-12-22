@@ -9,36 +9,31 @@ import Link from 'next/link'
 const Overview = (
   <>
     <p>
-      This is the engineering documentation for <strong>voegele.dev</strong> — the site you are
-      reading from, and the projects behind it. It is written from the inside: how things are
-      actually built, why the decisions were made, and where the interesting trade-offs live.
+      This is the engineering documentation for <strong>voegele.dev</strong>, the site you are reading from, and the
+      projects behind it. It is written from the inside: how things are built, why the decisions were made, and where
+      the interesting trade-offs live.
     </p>
-    <p>It is split into two parts:</p>
     <ul>
       <li>
-        <strong>The Site</strong> — a handbook for this portfolio as an engineering artifact:
-        architecture, the performance model, the liquid-glass system, the interactive canvas
-        pieces, motion, and SEO.
+        <strong>The Site</strong> covers this portfolio as a piece of engineering: architecture, the flock, the
+        performance model, motion and SEO.
       </li>
       <li>
-        <strong>Projects</strong> — reference notes on the things I have built: FormulaGod,
-        GetMoneyMap, and the planned homelab.
+        <strong>Projects</strong> has reference notes on things I have built or plan to build.
       </li>
     </ul>
 
     <h2>The one principle</h2>
     <p>
-      Everything here obeys a single rule: <strong>nothing animates while nothing is happening</strong>.
-      Every effect on this site is interaction- or scroll-driven, and the expensive ones physically
-      stop — they cancel their own animation frame — the moment they settle. No perpetual loops, no
-      battery tax for reading a page. If you take one idea away from these docs, that is the one.
+      <strong>One big thing at a time.</strong> There is a single 3D scene, it is sized to the machine it runs on, and
+      it stops when it is not needed: on hidden tabs, while the physics pit is on screen, and on every page made for
+      reading, like this one.
     </p>
 
     <h2>Narrative vs reference</h2>
     <p>
-      These docs are reference material. The story-shaped version — debugging tales, build write-ups —
-      lives in <Link href="/blog">Writing</Link>. Where a post goes deeper on something here, it is
-      linked inline.
+      These docs are reference material. The story-shaped version, with debugging tales and build write-ups, lives
+      in <Link href="/blog">Writing</Link>.
     </p>
   </>
 )
@@ -47,98 +42,142 @@ const Architecture = (
   <>
     <p>
       voegele.dev is a single <strong>Next.js 16</strong> application (App Router, Turbopack) on{' '}
-      <strong>React 19</strong> and <strong>TypeScript</strong>, styled with Tailwind plus a layer of
-      hand-written CSS variables. It deploys statically to Vercel from <code>main</code>.
+      <strong>React 19</strong> and <strong>TypeScript</strong>, styled with Tailwind plus a layer of hand-written CSS
+      variables. It deploys to Vercel from <code>main</code>.
     </p>
 
     <h2>Routes</h2>
     <ul>
-      <li><code>/</code> — the home page: hero, then the content sections, the playground, and contact</li>
-      <li><code>/lab</code> — Signal Pit, the physics sandbox (Experiment 01)</li>
-      <li><code>/blog</code> and <code>/blog/[post]</code> — writing, one static route per post</li>
-      <li><code>/work/[project]</code> — project case studies</li>
-      <li><code>/docs</code> — this documentation, also served at docs.voegele.dev</li>
+      <li><code>/</code>: the home page</li>
+      <li><code>/work/[project]</code>: case studies</li>
+      <li><code>/lab</code>: Signal Pit, the physics sandbox</li>
+      <li><code>/seo</code> and <code>/de/seo</code>: the SEO services page in English and German</li>
+      <li><code>/blog</code> and <code>/blog/[post]</code>: writing, one static route per post</li>
+      <li><code>/docs</code>: this documentation, also served at docs.voegele.dev</li>
     </ul>
 
     <h2>Rendering</h2>
     <p>
-      Almost everything is statically prerendered — the home page, blog, case studies and lab are
-      all static HTML. The docs are the one exception: they read the request host to serve clean URLs
-      on the subdomain and set per-host canonicals, which makes them dynamic. That is a deliberate,
-      contained trade-off; see <em>SEO &amp; Metadata</em>.
+      Almost everything is statically prerendered. The docs are the exception: they read the request host to serve
+      clean URLs on the subdomain and set canonicals per host, which makes them dynamic. That trade-off is deliberate
+      and contained; see <em>SEO &amp; Metadata</em>.
     </p>
 
     <h2>Layout of the code</h2>
     <pre><code>{`components/
-├── sections/     # Home page sections: Hero, About, Skills,
-│                 # CloudDevOps, Homelab, Projects, LabSection,
-│                 # Hobbies, Contact, Nav, Footer
-├── effects/      # SignalGrid, Aurora, MountainBackdrop, ScrollProgress
-├── primitives/   # GlareField, LiveTerminal, Magnetic, FadeIn…
-├── lab/          # SignalPit (three + rapier, fully self-contained)
-├── blog/ work/   # PostLayout, CaseStudy shells
-├── docs/         # this section's shell + content
-└── providers/    # PerfProvider (tiering), SmoothScroll (Lenis)
+├── flock/        # the scene: shapes, shaders, stage, spots
+├── site/         # nav, footer, headlines, wires, buttons
+├── home/         # home page sections, in page order
+├── work/ seo/    # case study shell, SEO landing page
+├── lab/          # SignalPit (three + rapier, self-contained)
+├── blog/ docs/   # reading shells and docs content
+└── providers/    # PerfProvider (tiering)
 
-lib/              # gsap registration, posts + docs registries`}</code></pre>
-    <p>
-      The two providers wrap the whole app in <code>app/layout.tsx</code>:{' '}
-      <strong>PerfProvider</strong> decides how much the machine can handle, and{' '}
-      <strong>SmoothScroll</strong> wires up Lenis. Both are covered in their own pages.
-    </p>
+lib/              # projects, posts and docs registries, gsap, seo
+DESIGN.md         # the design brief: palette, type, motion, rules`}</code></pre>
   </>
 )
 
 const Performance = (
   <>
     <p>
-      Performance is a hard constraint on this site, not an afterthought — it has to feel instant on a
-      modest Windows laptop. Two mechanisms enforce that: a hardware <strong>tiering</strong> system,
-      and a <strong>sleep-when-idle</strong> discipline that every animated surface follows.
+      The site has to feel instant on a modest Windows laptop. Three things take care of that: tiers, a bird count that
+      can drop at any moment, and knowing when to stop.
     </p>
 
-    <h2>Tiering: PerfProvider</h2>
+    <h2>Tiers: PerfProvider</h2>
     <p>
-      On load, <code>PerfProvider</code> benchmarks the machine — a short frame-rate sample plus a
-      core-count check — and assigns one of three tiers, which it mirrors onto the document element so
-      CSS can react to it:
+      <code>PerfProvider</code> puts the machine into one of three tiers and mirrors it onto the document element so
+      CSS can react:
     </p>
     <pre><code>{`type PerfTier = 'full' | 'reduced' | 'off'
 
-// prefers-reduced-motion        → 'off'
-// coarse pointer / < 768px       → 'reduced'
-// low FPS sample or ≤ 4 cores    → 'reduced'
-// otherwise                      → 'full'
+// prefers-reduced-motion            → 'off'
+// < 768px or ≤ 4 cores              → 'reduced'
+// median of 60 frames over 20 ms    → 'reduced'
+// otherwise                         → 'full'
 
-document.documentElement.dataset.perf = tier  // <html data-perf="full">`}</code></pre>
-    <p>What each tier buys:</p>
+document.documentElement.dataset.perf = tier`}</code></pre>
+    <p>
+      The sample starts 1.5 seconds after load and uses the median, because hydration makes the first frames slow on
+      perfectly fast machines. A steady 30 fps is read as a battery saver, not as a weak GPU.
+    </p>
     <ul>
-      <li><strong>full</strong> — real backdrop-filter glass, denser canvas effects, shadows in the physics pit</li>
-      <li><strong>reduced</strong> — solid glassy fallbacks, fewer particles/bodies, the homepage pit becomes a static teaser</li>
-      <li><strong>off</strong> — static renders, content always visible, no autoplay motion at all</li>
+      <li><strong>full</strong>: 5,184 birds, and the physics pit runs on the homepage</li>
+      <li><strong>reduced</strong>: 2,700 birds, 1,600 on phones, and the pit is a link to the lab</li>
+      <li><strong>off</strong>: no scene at all. Line drawings take its place and every text is there from the start</li>
     </ul>
 
-    <h2>Sleeping</h2>
+    <h2>Dropping birds</h2>
     <p>
-      The expensive pieces — the hero <em>Signal Grid</em> and the <em>Signal Pit</em> — run a
-      requestAnimationFrame loop only while something is moving. When the field settles and the
-      pointer goes idle, the loop does not schedule another frame; it returns:
+      If frames still take too long, the scene cuts its instance count by 40% and measures again. If that made no
+      difference, the birds were not the problem, so they come back.
     </p>
-    <pre><code>{`if (settled && pointerIdle) {
-  running = false
-  return            // no rAF scheduled — back to 0% CPU
-}
-raf = requestAnimationFrame(loop)`}</code></pre>
+
+    <h2>Knowing when to stop</h2>
+    <ul>
+      <li>Three.js loads only on pages that ask for the flock, after they are interactive</li>
+      <li>The loop stops on hidden tabs and while the Signal Pit is on screen</li>
+      <li>The pit cancels its own frame loop once every body is asleep</li>
+      <li>Blog and docs never load any of it</li>
+    </ul>
+  </>
+)
+
+const Flock = (
+  <>
     <p>
-      Any pointer movement or interaction calls <code>wake()</code> to start it again. The same idea
-      hard-pauses on tab-hide and when a canvas scrolls out of view. The result: the page is visually
-      rich but does no work when you are just reading it.
+      The site has one scene: a flock that writes the name, draws a sign for
+      every project and sits down on a wire at the end. It is one canvas in the root layout, which is why the birds
+      carry on flying when you change pages.
+    </p>
+
+    <h2>Two textures, one draw call</h2>
+    <p>
+      Every bird is one texel. Position and velocity live in two 72 × 72 float textures, and a fragment shader writes
+      the next state of both in a single pass (WebGL2 multiple render targets, ping-pong). The birds are one instanced
+      mesh of 15 triangles that reads its position from those textures in the vertex shader. JavaScript never touches a
+      single bird.
+    </p>
+
+    <h2>Steering, not tweening</h2>
+    <p>
+      A form is only a texture with one target per bird. Birds steer towards it with limited speed and turning, so
+      there is nothing to interrupt: change the target halfway and they curve off to the new one. Each target also
+      carries a mode:
+    </p>
+    <ul>
+      <li><strong>hover</strong>: hold a place, for letters and the logo</li>
+      <li><strong>flow</strong>: fly along a path, for the project signs</li>
+      <li><strong>perch</strong>: land on a wire, fold the wings, turn side on</li>
+      <li><strong>roam</strong>: join the murmuration</li>
+    </ul>
+    <p>
+      The murmuration is a shortcut. A real flock looks at its neighbours; here every bird circles inside one soft body
+      that slow waves stretch and bend. It costs a fraction and looks close enough that the sliders on the home page
+      can treat separation, alignment and cohesion as properties of that body.
+    </p>
+
+    <h2>The page is the choreography</h2>
+    <pre><code>{`<FlockSpot form="metafix" className="aspect-square" />`}</code></pre>
+    <p>
+      That is the whole interface. The spot closest to the middle of the screen gets the flock, scaled to the
+      element. The name is sampled from the actual letters on the page, so it fits at any size. A spot also renders a
+      line drawing on the server, which is what you see without WebGL or with reduced motion.
     </p>
   </>
 )
 
+// Retired pieces keep their page (the URLs are public) with a note on top.
+const Retired = ({ what }: { what: string }) => (
+  <blockquote>
+    <p>{what} was part of the design until December 2026. This page describes how it worked.</p>
+  </blockquote>
+)
+
 const LiquidGlass = (
   <>
+    <Retired what="Liquid glass" />
     <p>
       The card surfaces across the site are real translucent glass: a tinted background, a gradient{' '}
       <strong>specular rim</strong>, and a shine that tracks the cursor. The system is three pieces —
@@ -192,6 +231,7 @@ el.style.setProperty('--glow', '1')   // 0 on pointer-leave`}</code></pre>
 
 const SignalGrid = (
   <>
+    <Retired what="The signal grid" />
     <p>
       The hero sits on a field of dots rendered to a 2D canvas. The dots behave like a liquid surface:
       the cursor pushes them aside and lights them up, a click sends a shockwave through the field,
@@ -223,9 +263,8 @@ const SignalGrid = (
 const SignalPit = (
   <>
     <p>
-      <Link href="/lab">Signal Pit</Link> is the hero&apos;s dot-field taken into 3D and given mass:
-      around 130 instanced spheres and cubes in a caged arena, with real rigid-body physics. The
-      cursor is a force field, a click is a shockwave, and gravity is a button.
+      <Link href="/lab">Signal Pit</Link> is around 130 instanced spheres and cubes in an arena, with real rigid-body
+      physics. The cursor is a force field, a click is a shockwave, and gravity is a button.
     </p>
 
     <h2>Stack</h2>
@@ -246,8 +285,8 @@ const SignalPit = (
     <p>
       Rapier sleeps individual bodies when they stop; the pit extends that to the whole system. When
       every body reports <code>isSleeping()</code> and the pointer is idle, the render loop cancels
-      itself and a HUD chip flips from <code>LIVE</code> to <code>IDLE</code>. It also hard-pauses
-      off-screen and on tab-hide.
+      itself. It also hard-pauses off-screen and on tab-hide, and the flock pauses while the pit is on
+      screen, so only one scene ever runs.
     </p>
 
     <h2>Mobile</h2>
@@ -255,7 +294,7 @@ const SignalPit = (
       Two fixes made it phone-friendly: the camera fits itself to the viewport aspect so portrait
       screens see the whole arena, and <code>touch-action: pan-y</code> lets vertical swipes scroll the
       page while horizontal drags and taps drive the physics. The homepage embed only mounts the live
-      pit on capable machines; everyone else gets a CSS teaser linking here. Full write-up in{' '}
+      pit on capable machines; everyone else gets a link to the lab. Full write-up in{' '}
       <Link href="/blog/signal-pit">the post</Link>.
     </p>
   </>
@@ -264,33 +303,34 @@ const SignalPit = (
 const Motion = (
   <>
     <p>
-      Motion on the site is driven by <strong>GSAP</strong> (with ScrollTrigger and SplitText) and{' '}
-      <strong>Lenis</strong> for smooth scrolling, registered once in <code>lib/gsap.ts</code>.
+      The flock does most of the moving. The page itself keeps to a few things, built with <strong>GSAP</strong> and{' '}
+      <strong>Lenis</strong>.
     </p>
 
     <h2>One ticker</h2>
     <p>
-      The <code>SmoothScroll</code> provider runs Lenis off GSAP&apos;s ticker and feeds scroll
-      position straight into ScrollTrigger, so smooth scroll and scroll-driven animation never fight:
+      Lenis runs off GSAP&apos;s ticker and feeds the scroll position into ScrollTrigger, so smooth scroll and
+      scroll-driven animation never disagree. It only runs on pages with the flock; articles scroll natively.
     </p>
     <pre><code>{`lenis.on('scroll', ScrollTrigger.update)
 gsap.ticker.add((t) => lenis.raf(t * 1000))
 gsap.ticker.lagSmoothing(0)`}</code></pre>
 
-    <h2>Scrubbed, not looping</h2>
+    <h2>Wingspan</h2>
     <p>
-      The scroll effects — the hero drifting away as you leave it, the mountain backdrop parallax — are
-      all <em>scrubbed</em> to scroll position. They move only while you scroll and cost nothing when
-      the page is still, which keeps them in line with the performance model.
+      The display typeface, Anybody, has a width axis from 50 to 150. Headlines come in folded and spread while you
+      scroll to them, and fold again if you go back. The width is scrubbed to the scroll position, so it never runs on
+      its own.
     </p>
 
-    <h2>Reveals and nav</h2>
-    <ul>
-      <li>Sections fade in via an IntersectionObserver toggling a CSS class — no per-frame work</li>
-      <li>Project cards take a pointer-driven 3D tilt that springs back on leave</li>
-      <li>The nav bounces in once you scroll past the hero and highlights the section currently in view</li>
-      <li>Under reduced motion, anchor clicks fall back to native scrolling and animations are disabled</li>
-    </ul>
+    <h2>Wires</h2>
+    <p>
+      The thin lines between things are cables. Cross one with the pointer and it bends with you, let go and it rings
+      out, and any birds sitting there take off.
+    </p>
+
+    <h2>Reduced motion</h2>
+    <p>With reduced motion there is no scene, no smooth scroll and no spreading type. Everything is simply there.</p>
   </>
 )
 
@@ -353,14 +393,13 @@ const GetMoneyMap = (
   <>
     <p>
       A personal-finance visualization platform: interactive data mapping and budget tracking that
-      makes money flows visible instead of abstract. Live at{' '}
-      <a href="https://getmoneymap.org" target="_blank" rel="noopener noreferrer">getmoneymap.org</a>.
+      makes money flows visible instead of abstract.
     </p>
     <h2>At a glance</h2>
     <ul>
       <li><strong>Stack:</strong> Next.js, TypeScript, Tailwind CSS</li>
       <li><strong>Idea:</strong> visualization first, numbers second — a picture of cash flow beats a table of transactions</li>
-      <li><strong>Status:</strong> live</li>
+      <li><strong>Status:</strong> finished, currently offline</li>
     </ul>
     <p>
       The data model is typed from input through to the visualization, which keeps the charts honest.
@@ -394,6 +433,7 @@ const Homelab = (
 export const docContent: Record<string, ReactNode> = {
   '': Overview,
   architecture: Architecture,
+  'the-flock': Flock,
   performance: Performance,
   'liquid-glass': LiquidGlass,
   'signal-grid': SignalGrid,

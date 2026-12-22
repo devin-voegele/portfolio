@@ -1,0 +1,51 @@
+# The Flock — design brief for voegele.dev
+
+Source of truth for the look and the motion. Written December 2026 with the
+`premium-web-ui` and `signature-motion` skills. If something here and a skill
+disagree, this file wins.
+
+## Fixed (from Devin)
+
+- Dark only. No serif, no red, Geist for body text, violet `#7043EC` is the brand colour.
+- The V logo stays. It already looks like a bird in flight.
+- No face photos, no town, no coordinates. "Motorsport", never a racing series by name.
+- The blog stays simple: no flock, no smooth scroll, nothing between reader and text.
+- Real numbers only, no invented metrics.
+
+## Concept
+
+**One flock carries the whole site.** Thousands of starlings fly behind the page.
+They write the surname, become the V of the logo, draw a sign for every project and
+finally sit down on a wire. The idea doubles as the pitch: many small parts, a few
+clear rules, something that holds together. The page never explains where the birds
+come from (Devin does not want the name translated).
+
+## Axes
+
+| Axis | Decision |
+|---|---|
+| Palette | Sampled from a starling: night `#0B0912`, bone `#EFE8D8`, violet `#7043EC`, petrol `#4FC9AE`, straw `#F2CC5C`. The sky changes per chapter: night, plum, petrol, violet |
+| Type | Anybody (width axis 50–150) for display, Geist for text, Geist Mono only for code. Expressive move: **wingspan**. Headlines open from folded to spread |
+| Archetype | Poster hero, then scrollytelling over one fixed canvas. Lists for anything list-shaped |
+| Ground | Flat sky colour + one live WebGL flock. No gradients, no glow, no grain |
+| Shape | The blade: one slanted cut taken from the logo, on buttons and image frames. Radius 0. Rules are **wires** |
+| Motion | Physical and weighty in the flock, quick in the UI |
+| Signature | The flock: GPU simulation, scatters from the pointer, shimmers when it banks |
+| Supporting | Wires that pluck when crossed, headlines that spread their width. Nothing else |
+| 3D level | 3–4: one persistent scene |
+
+## Rules
+
+- Straw is for actions and the two dots of the ö. If everything is straw, nothing is.
+- One canvas, in the root layout, so the flock survives page changes.
+- `<FlockSpot form="…">` is the only way to call the flock. It renders a line drawing
+  on the server, which is what people without WebGL or with reduced motion see.
+- Text never depends on the flock. The h1 is real text; birds replace the paint, not the words.
+- No small caps label above every heading, no numbered sections, no arrows on every link.
+
+## Performance
+
+- Simulation and drawing are both on the GPU. Bird count is one number (`instanceCount`),
+  so it can drop at runtime without rebuilding anything.
+- Full 5,184 birds, reduced 2,700, phones 1,600. DPR 1.5 at most.
+- The loop stops on hidden tabs, on the blog and docs, and while the Signal Pit is on screen.

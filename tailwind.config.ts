@@ -1,55 +1,28 @@
 import type { Config } from "tailwindcss";
 
+// Values live as CSS variables in app/globals.css; see DESIGN.md for the why.
 const config: Config = {
-  content: [
-    "./app/**/*.{ts,tsx}",
-    "./components/**/*.{ts,tsx}",
-  ],
+  content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}"],
   theme: {
     extend: {
       fontFamily: {
         sans: ["var(--font-geist-sans)", "system-ui", "sans-serif"],
-        hero: ["var(--font-hero)", "var(--font-calsans)", "sans-serif"],
-        display: ["var(--font-calsans)", "var(--font-geist-sans)", "sans-serif"],
+        mono: ["var(--font-geist-mono)", "ui-monospace", "monospace"],
+        display: ["var(--font-display-src)", "var(--font-geist-sans)", "sans-serif"],
       },
       colors: {
-        background: "var(--bg-primary)",
-        foreground: "var(--text-primary)",
-        accent: "var(--accent)",
-        surface: "var(--bg-surface)",
+        night: "#0b0912",
+        plum: "#170c33",
+        petrol: { DEFAULT: "#4fc9ae", deep: "#06211e" },
+        bone: "#efe8d8",
+        mist: "#aaa3bd",
+        violet: { DEFAULT: "#7043ec", light: "#a78bfa" },
+        straw: "#f2cc5c",
+        line: "var(--line)",
       },
-      backgroundImage: {
-        'carbon-fiber': "url('data:image/svg+xml,%3Csvg width=\"60\" height=\"60\" viewBox=\"0 0 60 60\" xmlns=\"http://www.w3.org/2000/svg\"%3E%3Cg fill=\"none\" fill-rule=\"evenodd\"%3E%3Cg fill=\"%23111111\" fill-opacity=\"0.4\"%3E%3Cpath d=\"M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z\"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E')",
-        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
-      },
-      animation: {
-        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-        'float': 'float 6s ease-in-out infinite',
-        'drift': 'drift 20s linear infinite',
-        'spotlight': 'spotlight 2s ease 0.75s 1 forwards',
-      },
-      keyframes: {
-        float: {
-          '0%, 100%': { transform: 'translateY(0px)' },
-          '50%': { transform: 'translateY(-20px)' },
-        },
-        drift: {
-          '0%': { transform: 'translateX(-100%)' },
-          '100%': { transform: 'translateX(100vw)' },
-        },
-        spotlight: {
-          '0%': {
-            opacity: '0',
-            transform: 'translate(-72%, -62%) scale(0.5)',
-          },
-          '100%': {
-            opacity: '1',
-            transform: 'translate(-50%, -40%) scale(1)',
-          },
-        },
-      },
+      spacing: { gutter: "var(--gutter)" },
+      transitionTimingFunction: { wing: "cubic-bezier(0.16, 1, 0.3, 1)" },
     },
   },
-  plugins: [require("tailwindcss-animate")],
 };
 export default config;

@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const doc = getDoc(s)
   if (!doc) return {}
   const { isSubdomain } = await getDocsHostInfo()
-  const title = doc.slug === '' ? 'Docs' : `${doc.title} — Docs`
+  const title = doc.slug === '' ? 'Docs' : `${doc.title} - Docs`
   return {
     title,
     description: doc.description,
@@ -47,18 +47,8 @@ export default async function DocPage({ params }: { params: Promise<Params> }) {
 
   return (
     <article>
-      <p
-        className="font-mono mb-3"
-        style={{ fontSize: '0.66rem', letterSpacing: '0.18em', color: 'var(--accent-2)' }}
-      >
-        {doc.slug === '' ? '// DOCS' : `// ${doc.title.toUpperCase()}`}
-      </p>
-      <h1 style={{ fontSize: 'clamp(1.9rem, 4vw, 2.6rem)', fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.15 }}>
-        {doc.title}
-      </h1>
-      <p className="mt-3 mb-8 text-base leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-        {doc.description}
-      </p>
+      <h1 className="m-0 text-[clamp(2rem,4.4vw,3rem)] font-semibold leading-[1.08] tracking-[-0.035em]">{doc.title}</h1>
+      <p className="lead mb-10 mt-4 text-mist">{doc.description}</p>
 
       <div className="prose-dv">{body}</div>
 

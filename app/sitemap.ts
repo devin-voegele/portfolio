@@ -17,7 +17,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${baseUrl}${path}`,
       alternates: { languages: { en: `${baseUrl}/seo`, de: `${baseUrl}/de/seo` } },
     })),
-    { url: `${baseUrl}/work/swappd` },
+    { url: `${baseUrl}/work/uncappd` },
     { url: `${baseUrl}/work/metafix` },
     { url: `${baseUrl}/work/formulagod` },
     { url: `${baseUrl}/work/getmoneymap` },

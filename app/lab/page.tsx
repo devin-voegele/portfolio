@@ -1,80 +1,35 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
-import { Aurora } from '@/components/effects/Aurora'
 import { SignalPit } from '@/components/lab/SignalPit'
+import { Wing } from '@/components/site/Wing'
+import { Wire } from '@/components/site/Wire'
+import { Footer } from '@/components/site/Footer'
 import { pageMetadata } from '@/lib/seo'
 
 export const metadata: Metadata = pageMetadata({
   title: 'Lab',
   description:
-    'Interactive experiments — Signal Pit: a Three.js × Rapier physics toy. The cursor is a force field, a click is a shockwave, and gravity is a suggestion.',
+    'Interactive experiments. Signal Pit: a Three.js × Rapier physics toy. The cursor is a force field, a click is a shockwave, and gravity is a suggestion.',
   path: '/lab',
 })
 
 export default function LabPage() {
   return (
-    <main className="min-h-screen relative overflow-hidden">
-      {/* Soft aurora background */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden>
-        <Aurora />
-      </div>
-
-      {/* ── Slim top bar ─────────────────────────────────────────── */}
-      <div
-        className="relative z-10 flex items-center justify-between px-6 md:px-10 py-5"
-        style={{ borderBottom: '1px solid var(--border)' }}
-      >
-        <Link
-          href="/"
-          className="font-mono text-xs transition-colors hover:text-[var(--accent)]"
-          style={{ color: 'var(--text-muted)', letterSpacing: '0.08em', textDecoration: 'none' }}
-        >
-          ← Devin Vögele
-        </Link>
-        <span className="font-mono text-xs" style={{ color: 'var(--text-muted)', letterSpacing: '0.12em' }}>
-          {'// lab'}
-        </span>
-      </div>
-
-      {/* ── Header ───────────────────────────────────────────────── */}
-      <div className="relative z-10 pt-16 pb-10 px-4 text-center">
-        <p
-          className="font-mono mb-3"
-          style={{ fontSize: '0.7rem', letterSpacing: '0.22em', color: 'var(--accent-2)' }}
-        >
-          {'// EXPERIMENT 01'}
-        </p>
-        <h1
-          style={{
-            fontSize: 'clamp(2.2rem, 5vw, 3.6rem)',
-            fontWeight: 800,
-            letterSpacing: '-0.02em',
-            lineHeight: 1.05,
-          }}
-        >
-          Signal <span className="gradient-text">Pit</span>
-        </h1>
-        <p
-          className="max-w-xl mx-auto mt-4 text-base leading-relaxed"
-          style={{ color: 'var(--text-secondary)' }}
-        >
-          The hero&apos;s signal grid, given mass. Real rigid-body physics —{' '}
-          <span style={{ color: 'var(--text-primary)' }}>your cursor is a force field</span>, a click is a
-          shockwave, and gravity is a suggestion. When everything settles, the simulation goes to sleep.
+    <main className="pt-24">
+      <div className="flex flex-wrap items-end justify-between gap-x-[5vw] gap-y-5 px-gutter pt-6">
+        <Wing as="h1" lines={['Signal Pit']} from={62.5} to={125} className="text-[clamp(2.6rem,13vw,4rem)] md:text-[clamp(4rem,8.4vw,9rem)]" />
+        <p className="lead max-w-[20em] pb-2">
+          Something to throw around. Your cursor is a force field, a click is a shockwave, and gravity is a suggestion.
         </p>
       </div>
-
-      {/* ── The pit ──────────────────────────────────────────────── */}
-      <div className="relative z-10 max-w-6xl mx-auto px-4 pb-10">
-        <SignalPit />
-      </div>
-
-      {/* ── Tech note ────────────────────────────────────────────── */}
-      <div className="relative z-10 max-w-6xl mx-auto px-4 pb-20">
-        <p className="font-mono text-center" style={{ fontSize: '0.68rem', letterSpacing: '0.14em', color: 'var(--text-muted)' }}>
-          THREE.JS INSTANCED RENDERING · RAPIER WASM PHYSICS · SLEEPS WHEN IDLE
+      <SignalPit height="max(420px, 72svh)" />
+      <div className="px-gutter">
+        <Wire />
+        <p className="max-w-[44rem] pt-5 text-mist">
+          130 bodies in two instanced draw calls, simulated by Rapier in WebAssembly and drawn with Three.js. When
+          everything has settled, the simulation goes to sleep and costs nothing until you touch it again.
         </p>
       </div>
+      <Footer />
     </main>
   )
 }

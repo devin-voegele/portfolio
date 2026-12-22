@@ -1,11 +1,15 @@
-import { gsap } from 'gsap'
+'use client'
+
+import gsap from 'gsap'
+import { useGSAP } from '@gsap/react'
+import { CustomEase } from 'gsap/CustomEase'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { SplitText } from 'gsap/SplitText'
-import { Draggable } from 'gsap/Draggable'
-import { InertiaPlugin } from 'gsap/InertiaPlugin'
 
-if (typeof window !== 'undefined') {
-  gsap.registerPlugin(ScrollTrigger, SplitText, Draggable, InertiaPlugin)
-}
+gsap.registerPlugin(useGSAP, CustomEase, ScrollTrigger, SplitText)
 
-export { gsap, ScrollTrigger, SplitText, Draggable, InertiaPlugin }
+// One easing family for the whole site.
+CustomEase.create('wing.out', '0.16, 1, 0.3, 1') // entrances: fast start, long glide
+CustomEase.create('wing.inOut', '0.77, 0, 0.175, 1') // things that travel on screen
+
+export { gsap, ScrollTrigger, SplitText, useGSAP }

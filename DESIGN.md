@@ -37,7 +37,8 @@ come from (Devin does not want the name translated).
 ## Rules
 
 - Straw is for actions and the two dots of the ö. If everything is straw, nothing is.
-- One canvas, in the root layout, so the flock survives page changes.
+- One canvas, in the root layout, so the flock survives page changes. The laptop in the
+  UNCAPPD chapter is the one exception, and it only draws when it moves.
 - `<FlockSpot form="…">` is the only way to call the flock. It renders a line drawing
   on the server, which is what people without WebGL or with reduced motion see.
 - Text never depends on the flock. The h1 is real text; birds replace the paint, not the words.
@@ -73,3 +74,23 @@ DEVIN is folded (62.5%) and opens where you point (`components/home/Unfold.tsx`)
 spreads on the width axis, the others fold to make room, the word never changes length. On a
 spring. It sweeps through once on load to show that it can. Works with a finger; static with
 reduced motion.
+
+## The laptop
+
+The new uncappd.ch on a 3D laptop (`components/home/uncappd/`). `model.ts` is the three.js
+body, `screen.ts` the scenes on the screen, `Laptop.tsx` ties them to the page. The screen is
+real DOM laid on the glass with a CSS matrix, so it is sharp and scrolls natively.
+
+- The lid follows the page scroll. When it is open the UNCAPPD hero plays its own intro.
+- It never takes the scroll by itself: click or tap the screen first, Escape or a click
+  outside lets go. Until then the page only nudges it a little on the way out.
+- The keyboard is lit by whatever colour is on the screen.
+- The hero and the six steps are rebuilt live from UNCAPPD's own layers and code. Everything
+  else is a picture of the page, in `public/work/uncappd/` (1600 px, and 800 px for phones).
+  The founders are left out on purpose: no face photos here.
+- Hero layers load near the chapter, the rest only when somebody scrolls the laptop.
+- Without WebGL or with reduced motion: one picture.
+- One laptop on the whole site. A second one would turn it into a template.
+
+When the new site changes or goes live: retake the pictures, and update the caption in
+`Laptop.tsx`, the state in `Uncappd.tsx` and the case study.

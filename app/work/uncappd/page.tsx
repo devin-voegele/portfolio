@@ -11,17 +11,17 @@ const data: CaseStudyData = {
   summary:
     'UNCAPPD connects athletes with brands through sponsorships built on fit, not follower counts. I co-founded it and build its digital experience: the story site and the app behind the pilot.',
   stack: ['TypeScript', 'WebGL2', 'GSAP', 'Lenis', 'Vite', 'Next.js', 'React', 'Tailwind', 'Vitest'],
-  status: 'Pre-launch, story site and crew sign-in live',
+  status: 'Pre-launch. Story site and crew sign-in are live, the redesign comes next',
   url: 'https://uncappd.ch',
   links: [
     { label: 'Instagram', url: 'https://www.instagram.com/uncappdswitzerland/' },
     { label: 'TikTok', url: 'https://www.tiktok.com/@uncappd' },
   ],
   cover: {
-    src: '/work/uncappd.webp',
-    alt: 'The UNCAPPD homepage: a skier in mid-air over chrome lettering and the line “The place where everything begins.”',
-    width: 1582,
-    height: 1000,
+    src: '/work/uncappd-hero.webp',
+    alt: 'The new UNCAPPD homepage: a skier in mid-air over a wordmark whose red letters climb like a mountain range, under the line “The place where everything begins.”',
+    width: 2160,
+    height: 1350,
   },
   sections: [
     {
@@ -40,8 +40,10 @@ const data: CaseStudyData = {
     {
       heading: 'The story site',
       paragraphs: [
-        'uncappd.ch is one scrolling story told in chapters. It opens on a 05:00 alarm, the hour nobody sees, and the same image returns in the preloader, the first chapter and the footer’s “Rewind to 05:00”.',
-        'The centrepieces are written in raw WebGL2 rather than a 3D library: polished chrome lettering with a bevel built from a distance field, a 3D chrome version of the mark, a liquid cursor reveal over the hero photo, contour-line backdrops, and one particle field that becomes the alarm clock, a mountain, two worlds, a link and a harpy eagle as you scroll. GSAP and Lenis drive the choreography. The whole page ships about 69 KB of gzipped JavaScript, and the lettering still shows without WebGL.',
+        'uncappd.ch tells one story as you scroll: a 05:00 alarm nobody sees, a mountain, two worlds, the link between them, and a harpy eagle taking off. The footer brings you back with “Rewind to 05:00”.',
+        'The picture above is the second version, which is not live yet. Its idea is in the name: no ceiling. Everything starts pressed flat under a line and pushes through it. Each letter of the wordmark is drawn in code for whatever height it has at that moment, so the word climbs like a mountain range and keeps growing as you scroll, until the letters close into one wall.',
+        'The look is a Swiss sports poster, black-and-white cut-outs on flat colour. The story pictures are line reliefs with real depth, written in raw WebGL2, and a mountain biker rides up the six steps from stranger to partner. The page ships about 49 KB of gzipped JavaScript and still works without WebGL, without JavaScript and with reduced motion.',
+        'The first version, the one on uncappd.ch today, went the other way: polished chrome lettering, a liquid cursor reveal and one particle field that turned into every chapter.',
         'It also explains the product honestly: the spotlight places are marked open instead of filled with invented athletes, and an interactive match score shows how fit is weighed.',
       ],
     },
@@ -56,8 +58,8 @@ const data: CaseStudyData = {
   ],
   highlights: [
     'Co-founder; design and development of the full digital experience',
-    'Chrome lettering, 3D mark, liquid reveal and story particles in raw WebGL2',
-    'About 69 KB of gzipped JavaScript for the whole story page',
+    'A wordmark without a fixed height, drawn letter by letter in code',
+    'About 49 KB of gzipped JavaScript for the whole story page',
     'Consent and privacy rules enforced in a tested domain layer',
     'Fit scored first, reach last: 800 followers who live the sport can beat 50,000 who don’t',
   ],

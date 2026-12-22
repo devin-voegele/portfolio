@@ -59,3 +59,17 @@ Results come from the same lists the pages use (`lib/find.ts`), forgive typos an
 and update instantly: only the birds move, never the list. Pages without a flock (blog, docs, lab) get plain letters,
 as does anyone without WebGL or with reduced motion. No shareable query URL on purpose, so
 nobody can link to this site "writing" something for them.
+
+## Draw me a line
+
+"Drop me a line" can be taken literally: drag across the contact headline and birds land on
+what you drew (`components/home/DrawLine.tsx`). 1:1 under the pointer, then it pulls taut and
+dips. Up to four lines, "Clear my lines" removes them, a tap only startles. On touch, sideways
+strokes draw and up/down still scrolls. Not there without a flock.
+
+## The first name unfolds
+
+DEVIN is folded (62.5%) and opens where you point (`components/home/Unfold.tsx`): that letter
+spreads on the width axis, the others fold to make room, the word never changes length. On a
+spring. It sweeps through once on load to show that it can. Works with a finger; static with
+reduced motion.

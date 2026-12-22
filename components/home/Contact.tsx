@@ -5,6 +5,7 @@ import { Chapter } from '@/components/site/Chapter'
 import { Wing } from '@/components/site/Wing'
 import { Wire } from '@/components/site/Wire'
 import { Footer } from '@/components/site/Footer'
+import { DrawLine } from './DrawLine'
 import { FlockSpot } from '@/components/flock/FlockSpot'
 import { EMAIL } from '@/lib/projects'
 
@@ -30,8 +31,9 @@ export function Contact() {
         <FlockSpot form="wires" fit="fill" className="pb-1">
           <Wing lines={['Drop me', 'a line.']} from={62.5} to={150} className="text-[clamp(2.4rem,11.6vw,3.4rem)] md:text-[clamp(3.4rem,10.6vw,12.5rem)]" />
           <div className="pt-24"><Wire perch /></div>
+          <DrawLine />
         </FlockSpot>
-        <div className="mt-14 grid gap-x-[6vw] gap-y-14 pb-20 lg:grid-cols-[1fr_1.1fr]">
+        <div className="mt-20 grid gap-x-[6vw] gap-y-14 pb-20 lg:grid-cols-[1fr_1.1fr]">
           <div>
             <p className="lead max-w-[24em]">
               Whether you&apos;re a team, a brand or a fellow developer: tell me what you&apos;re building and we&apos;ll take it from there.

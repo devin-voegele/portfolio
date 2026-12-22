@@ -4,11 +4,12 @@ import { Blade } from '@/components/site/Blade'
 import { Wire } from '@/components/site/Wire'
 import { FlockSpot } from '@/components/flock/FlockSpot'
 import { posts } from '@/lib/posts'
+import { Unfold } from './Unfold'
 
 const SURNAME = [...'Vögele']
 
 /**
- * The first name is folded, the surname has its wings open. The surname is real
+ * The first name is folded and opens where you point, the surname has its wings open. The surname is real
  * text; once the flock is up it fades back and the birds take the letters' place.
  */
 export function Hero() {
@@ -17,7 +18,7 @@ export function Hero() {
     <Chapter id="hero" label="Introduction" className="flex min-h-svh flex-col justify-end pb-5 pt-20">
       <div className="relative my-auto">
         <h1 aria-label="Devin Vögele" className="name uppercase">
-          <span className="block [font-stretch:62.5%]">Devin</span>{' '}
+          <Unfold className="block w-fit cursor-default">Devin</Unfold>{' '}
           <FlockSpot as="span" form="name" fit="fill" className="name block w-fit">
             {SURNAME.map((c, i) => (
               <span key={i} data-letter={c.toUpperCase()} style={{ '--i': i } as React.CSSProperties}>

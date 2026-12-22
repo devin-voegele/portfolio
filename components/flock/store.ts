@@ -45,6 +45,10 @@ export function addSpot(s: Spot) {
     tell()
   }
 }
+/** Something inside a spot moved: measure that one again, leave the rest alone. */
+export function remeasure(inside: Element) {
+  for (const s of flock.spots) if (s.el.contains(inside)) s.rev = (s.rev ?? 0) + 1
+}
 export const subscribeSpots = (l: () => void) => {
   listeners.add(l)
   return () => void listeners.delete(l)

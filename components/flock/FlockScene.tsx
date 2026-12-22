@@ -151,7 +151,7 @@ class Sim {
       uRoam: { value: v4(0, 0, 5, 2.4) }, uRoamZ: { value: -4 },
       uRules: { value: new THREE.Vector3(0.5, 0.5, 0.5) },
       uPtr: { value: v4(99, 99, 0, 1.3) }, uScare: { value: v4(0, 0, 1, 0) },
-      uPx: { value: VIEW_H / h }, uDim: { value: 0 }, uInk: { value: 0 }, uAlive: { value: 0 },
+      uPx: { value: VIEW_H / h }, uDim: { value: 0 }, uInk: { value: 0 }, uClear: { value: 0 }, uAlive: { value: 0 },
       uSky: { value: hex(SKIES.night) },
     }
     const base = { glslVersion: THREE.GLSL3, uniforms: this.u }
@@ -290,6 +290,8 @@ class Sim {
     const sky = root.finding === undefined ? (root.sky as SkyName) || 'night' : 'night'
     ;(u.uSky.value as THREE.Vector3).lerp(hex(SKIES[sky] ?? SKIES.night), 1 - Math.exp(-4 * dt))
     u.uInk.value = THREE.MathUtils.damp(u.uInk.value, sky === 'violet' ? 1 : 0, 4, dt)
+    // with lines drawn over the headline the flock is in front of the text (globals.css)
+    u.uClear.value = THREE.MathUtils.damp(u.uClear.value, sky === 'violet' && root.lines !== undefined ? 1 : 0, 9, dt)
     u.uAlive.value = Math.min(1, u.uAlive.value + dt / 0.5)
     u.uPx.value = k
 

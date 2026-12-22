@@ -154,7 +154,7 @@ export const BIRD_VERT = /* glsl */ `
   uniform mat4 viewMatrix, projectionMatrix;
   uniform sampler2D uPos, uVel, uRand, uA, uB;
   uniform vec4 uInfo[16];
-  uniform float uT, uFlowT, uProg, uPx, uDim, uInk, uAlive;
+  uniform float uT, uFlowT, uProg, uPx, uDim, uInk, uAlive, uClear;
   uniform vec3 uSky;
   in vec3 position;
   in float aWing;                  // -1 / 0 / +1: which side, 0 for the body
@@ -181,6 +181,8 @@ export const BIRD_VERT = /* glsl */ `
       if (info.y < 0.5) span *= smoothstep(0.0, 0.07, u) * smoothstep(1.0, 0.93, u);
     }
     span *= smoothstep(r.x * 0.7, r.x * 0.7 + 0.3, uAlive);
+
+    span *= mix(1.0, smoothstep(-2.8, -1.2, P.z), uClear); // nobody in the distance
 
     float face = r.y > 0.5 ? 1.0 : -1.0;
     vec3 rest = vec3(0.72, 0.52, 0.2);

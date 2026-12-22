@@ -197,10 +197,25 @@ function wiresForm(out: Float32Array, n: number, el: HTMLElement, rnd: () => num
     const j = Math.floor(rnd() * (i + 1))
     ;[seats[i], seats[j]] = [seats[j], seats[i]]
   }
+  // Lines a visitor drew ([data-drawn], px in their svg) come after the wires, so
+  // whoever already sits stays put. Nobody can hold on where a line gets steep.
+  for (const p of el.querySelectorAll<SVGPathElement>('[data-drawn]')) {
+    const at = (p.ownerSVGElement as SVGSVGElement).getBoundingClientRect()
+    const pts = (p.dataset.drawn as string).split(' ').map((q) => q.split(',').map(Number) as Pt)
+    let wait = size * 0.4
+    for (let i = 1; i < pts.length; i++) {
+      const [dx, dy] = [pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]]
+      const d = Math.hypot(dx, dy)
+      if ((wait -= d) > 0) continue
+      if (Math.abs(dy) < d * 0.78) seats.push([pts[i][0] + at.left - box.left, pts[i][1] + at.top - box.top])
+      wait = size * (0.72 + rnd() * 0.4 + (rnd() < 0.16 ? 1.6 : 0))
+    }
+  }
+  const look = rng(11) // of its own, so nobody changes colour when seats are added
   seats.slice(0, n).forEach(([x, y], i) => {
-    const t = rnd()
+    const t = look()
     const tint = t < 0.1 ? 3 : t < 0.26 ? 1 : 0
-    out.set([(x / box.width) * 2 - 1, 1 - (y / box.height) * 2, 0, pack(PERCH, tint, size * (0.88 + rnd() * 0.24))], i * 4)
+    out.set([(x / box.width) * 2 - 1, 1 - (y / box.height) * 2, 0, pack(PERCH, tint, size * (0.88 + look() * 0.24))], i * 4)
   })
 }
 

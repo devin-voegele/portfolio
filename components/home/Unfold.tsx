@@ -18,10 +18,14 @@ export function Unfold({ children: word, className }: { children: string; classN
   useEffect(() => {
     const el = host.current
     if (!el || !window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return
-    const letters = [...el.children] as HTMLElement[]
+    // fixed slots, with the letter inside free to grow and slide: only transforms
+    // move it, so the browser never sees the layout shift
+    const slots = [...el.children] as HTMLElement[]
+    const letters = slots.map((s) => s.firstElementChild as HTMLElement)
 
     // width of every letter at every cut, in em, measured once
     let table: number[][] = []
+    let rest: number[] = []
     let total = 0
     let centres: number[] = []
     const measure = () => {
@@ -32,7 +36,8 @@ export function Unfold({ children: word, className }: { children: string; classN
       })
       letters.forEach((l) => (l.style.fontStretch = ''))
       table = letters.map((_, i) => cols.map((c) => c[i]))
-      const rest = cols[CUTS.indexOf(REST)]
+      rest = cols[CUTS.indexOf(REST)]
+      slots.forEach((s, i) => (s.style.width = `${rest[i]}em`))
       total = rest.reduce((a, b) => a + b, 0)
       let x = 0
       centres = rest.map((w) => (x += w) - w / 2).map((c) => c / total)
@@ -60,7 +65,7 @@ export function Unfold({ children: word, className }: { children: string; classN
       if (!open.to && Math.abs(open.x) < 0.002 && Math.abs(open.v) < 0.02) {
         gsap.ticker.remove(tick)
         running = false
-        letters.forEach((l) => (l.style.fontStretch = ''))
+        letters.forEach((l) => (l.style.fontStretch = l.style.transform = ''))
         return
       }
       const want = centres.map((c) => REST + open.x * 150 * Math.exp(-(((at.x - c) / 0.17) ** 2)))
@@ -73,7 +78,12 @@ export function Unfold({ children: word, className }: { children: string; classN
         if (cut(mid).reduce((s, c, k) => s + widthAt(k, c), 0) > total) lo = mid
         else hi = mid
       }
-      cut(hi).forEach((c, i) => (letters[i].style.fontStretch = `${c.toFixed(2)}%`))
+      let slide = 0
+      cut(hi).forEach((c, i) => {
+        letters[i].style.fontStretch = `${c.toFixed(2)}%`
+        letters[i].style.transform = `translateX(${slide.toFixed(4)}em)`
+        slide += widthAt(i, c) - rest[i]
+      })
     }
     const wake = () => {
       if (!table.length) measure()
@@ -117,7 +127,7 @@ export function Unfold({ children: word, className }: { children: string; classN
 
   return (
     <span ref={host} className={className} style={{ fontStretch: `${REST}%`, touchAction: 'pan-y' }}>
-      {[...word].map((c, i) => <span key={i} className="inline-block">{c}</span>)}
+      {[...word].map((c, i) => <span key={i} className="inline-block"><span className="inline-block">{c}</span></span>)}
     </span>
   )
 }

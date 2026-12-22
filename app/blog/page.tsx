@@ -6,9 +6,9 @@ import { formatDate } from '@/lib/utils'
 import { pageMetadata } from '@/lib/seo'
 
 export const metadata: Metadata = pageMetadata({
-  title: 'Writing',
+  title: 'Writing on Next.js, WebGL and SEO',
   description:
-    'Notes on development, design, cloud, and the occasional lap. Long-form writing from Devin Vögele.',
+    'Notes on Next.js, WebGL, SEO and debugging by Devin Vögele, a developer in Switzerland. Written while building, not after.',
   path: '/blog',
 })
 

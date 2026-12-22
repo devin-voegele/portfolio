@@ -6,7 +6,7 @@ import { Footer } from '@/components/site/Footer'
 import { pageMetadata } from '@/lib/seo'
 
 export const metadata: Metadata = pageMetadata({
-  title: 'Lab',
+  title: 'Signal Pit, a WebGL Physics Toy',
   description:
     'Interactive experiments. Signal Pit: a Three.js × Rapier physics toy. The cursor is a force field, a click is a shockwave, and gravity is a suggestion.',
   path: '/lab',

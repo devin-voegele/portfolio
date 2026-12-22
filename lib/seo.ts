@@ -23,6 +23,19 @@ export const DEFAULT_OG = {
   alt: 'Devin Vögele - Developer & Creative Technologist',
 }
 
+export const SITE = 'https://www.voegele.dev'
+
+/** Last time what the homepage says really changed (schema and sitemap). */
+export const HOME_UPDATED = '2026-12-22'
+
+/** JSON-LD for a script tag; a "<" in the data must not be able to close it. */
+export const ld = (data: object) => ({ __html: JSON.stringify(data).replace(/</g, '\\u003c') })
+
+export const breadcrumbs = (...trail: [name: string, path: string][]) => ({
+  '@type': 'BreadcrumbList',
+  itemListElement: trail.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + path })),
+})
+
 /**
  * Next merges `openGraph` shallowly: a page with none inherits the homepage's
  * (url, title, type), a page with one replaces it entirely. So every page sets

@@ -4,6 +4,7 @@ import { pageMetadata } from '@/lib/seo'
 
 const data: CaseStudyData = {
   slug: 'uncappd',
+  about: 'https://uncappd.ch/#org',
   title: 'UNCAPPD',
   year: '2026',
   role: 'Co-founder, digital experience',

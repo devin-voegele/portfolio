@@ -7,6 +7,7 @@ import { Blade } from '@/components/site/Blade'
 import { Footer } from '@/components/site/Footer'
 import { FlockSpot } from '@/components/flock/FlockSpot'
 import { projects } from '@/lib/projects'
+import { breadcrumbs, ld, SITE } from '@/lib/seo'
 
 export interface CaseStudyData {
   slug: string
@@ -17,6 +18,8 @@ export interface CaseStudyData {
   stack: string[]
   status: string
   url?: string
+  /** schema.org @id of the company or product this is about */
+  about?: string
   /** extra outbound links shown under the header */
   links?: { label: string; url: string }[]
   cover?: { src: string; alt: string; width: number; height: number }
@@ -30,16 +33,19 @@ export interface CaseStudyData {
  * not have to move when you click through.
  */
 export function CaseStudy({ data }: { data: CaseStudyData }) {
-  const jsonLd = {
-    '@context': 'https://schema.org',
+  const path = `/work/${data.slug}`
+  const work = {
     '@type': 'CreativeWork',
     name: data.title,
     description: data.summary,
     dateCreated: data.year,
-    url: `https://www.voegele.dev/work/${data.slug}`,
+    url: SITE + path,
+    ...(data.cover && { image: SITE + data.cover.src }),
+    ...(data.about && { about: { '@id': data.about } }),
     author: { '@id': 'https://www.voegele.dev/#person' },
     keywords: data.stack.join(', '),
   }
+  const jsonLd = { '@context': 'https://schema.org', '@graph': [work, breadcrumbs(['Devin Vögele', ''], [data.title, path])] }
   const linked = projects.filter((p) => p.href)
   const at = linked.findIndex((p) => p.slug === data.slug)
   const next = linked[(at + 1) % linked.length]
@@ -52,7 +58,7 @@ export function CaseStudy({ data }: { data: CaseStudyData }) {
 
   return (
     <main>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={ld(jsonLd)} />
 
       <Chapter label={data.title} className="pb-16 pt-28 lg:pt-24">
         <div className="grid items-center gap-x-[5vw] gap-y-6 lg:min-h-[calc(100svh-15rem)] lg:grid-cols-[1.25fr_1fr]">

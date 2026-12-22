@@ -3,18 +3,15 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { docsNav } from '@/lib/docs'
+import { docHref, docsNav } from '@/lib/docs'
 import { cn } from '@/lib/utils'
 import { Logo } from '@/components/site/Logo'
-import { useDocsBase, docHref } from '@/components/docs/DocsBase'
 
 export function DocsSidebar() {
-  const base = useDocsBase()
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
 
-  const rel = base && pathname.startsWith(base) ? pathname.slice(base.length) : pathname
-  const currentSlug = rel.replace(/^\//, '')
+  const currentSlug = pathname.replace(/^\/docs\/?/, '')
 
   const nav = (
     <nav aria-label="Docs" className="flex flex-col gap-8">
@@ -27,7 +24,7 @@ export function DocsSidebar() {
               return (
                 <li key={p.slug || 'index'}>
                   <Link
-                    href={docHref(base, p.slug)}
+                    href={docHref(p.slug)}
                     onClick={() => setOpen(false)}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
@@ -50,7 +47,7 @@ export function DocsSidebar() {
     <>
       <div className="sticky top-0 z-30 -mx-gutter border-b border-[var(--line)] bg-night px-gutter md:hidden">
         <div className="flex items-center justify-between py-3">
-          <Link href={base === '' ? 'https://www.voegele.dev' : '/'} aria-label="Devin Vögele, home" className="-m-2 p-2"><Logo size={30} /></Link>
+          <Link href="/" aria-label="Devin Vögele, home" className="-m-2 p-2"><Logo size={30} /></Link>
           <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="docs-menu" className="-mr-2 px-2 py-2 font-medium">
             {open ? 'Close' : 'All docs'}
           </button>

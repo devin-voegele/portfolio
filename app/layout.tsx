@@ -4,6 +4,7 @@ import "./globals.css";
 import { PerfProvider } from "@/components/providers/PerfProvider";
 import { Nav } from "@/components/site/Nav";
 import { FlockStage } from "@/components/flock/FlockStage";
+import { HOME_UPDATED } from "@/lib/seo";
 
 export const viewport: Viewport = {
   themeColor: "#0b0912",
@@ -134,6 +135,8 @@ const jsonLd = {
       "@type": "ProfilePage",
       "@id": "https://www.voegele.dev/#profilepage",
       "url": "https://www.voegele.dev",
+      "dateCreated": "2026-01-31",
+      "dateModified": HOME_UPDATED,
       "mainEntity": { "@id": "https://www.voegele.dev/#person" },
       "isPartOf": { "@id": "https://www.voegele.dev/#website" }
     }

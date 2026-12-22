@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { PostMeta } from '@/lib/posts'
 import { Footer } from '@/components/site/Footer'
+import { breadcrumbs, DEFAULT_OG, ld, SITE } from '@/lib/seo'
 import { formatDate } from '@/lib/utils'
 
 /**
@@ -8,23 +9,29 @@ import { formatDate } from '@/lib/utils'
  * BlogPosting JSON-LD wired to the site-wide Person entity.
  */
 export function PostLayout({ meta, children }: { meta: PostMeta; children: React.ReactNode }) {
-  const jsonLd = {
-    '@context': 'https://schema.org',
+  const url = `/blog/${meta.slug}`
+  const post = {
     '@type': 'BlogPosting',
     headline: meta.title,
     description: meta.excerpt,
     datePublished: meta.date,
     dateModified: meta.date,
-    url: `https://www.voegele.dev/blog/${meta.slug}`,
-    mainEntityOfPage: `https://www.voegele.dev/blog/${meta.slug}`,
+    url: SITE + url,
+    mainEntityOfPage: SITE + url,
+    image: SITE + DEFAULT_OG.url,
+    keywords: meta.tags.join(', '),
     inLanguage: 'en',
     author: { '@id': 'https://www.voegele.dev/#person' },
     publisher: { '@id': 'https://www.voegele.dev/#person' },
   }
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [post, breadcrumbs(['Devin Vögele', ''], ['Writing', '/blog'], [meta.title, url])],
+  }
 
   return (
     <div className="flex min-h-svh flex-col justify-between">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={ld(jsonLd)} />
       <main className="mx-auto w-full max-w-[44rem] px-gutter pb-20 pt-32">
         <header className="pb-10">
           <p className="text-mist">

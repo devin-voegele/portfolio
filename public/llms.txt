@@ -21,7 +21,7 @@ Profiles: [GitHub](https://github.com/devin-voegele/), [LinkedIn](https://www.li
 
 - [Blog](https://www.voegele.dev/blog): notes on Next.js, performance and building this site.
 - [How I got my Google knowledge panel back](https://www.voegele.dev/blog/knowledge-panel-back): fixing a knowledge panel by making the site, schema and Wikidata agree.
-- [Docs](https://docs.voegele.dev): handbook and project documentation.
+- [Docs](https://www.voegele.dev/docs): handbook and project documentation.
 
 ## Optional
 

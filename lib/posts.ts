@@ -29,7 +29,7 @@ export const posts: PostMeta[] = [
     title: 'Turbopack quietly ate my backdrop-filter',
     date: '2026-06-12',
     excerpt:
-      'I shipped liquid-glass cards and the blur never arrived. The CSS was right, the browser was capable — the build pipeline was eating the declaration. A debugging story.',
+      'I shipped liquid-glass cards and the blur never arrived. The CSS was right, the browser was capable. The build pipeline was eating the declaration.',
     readingTime: '5 min',
     tags: ['Next.js', 'CSS', 'Debugging'],
   },
@@ -39,7 +39,7 @@ export const posts: PostMeta[] = [
     seoTitle: 'Signal Pit: real physics, zero idle CPU',
     date: '2026-06-12',
     excerpt:
-      'A Three.js × Rapier sandbox where the cursor is a force field — and how it costs zero CPU the moment everything falls asleep.',
+      'A Three.js × Rapier sandbox where the cursor is a force field, and how it costs zero CPU the moment everything falls asleep.',
     readingTime: '6 min',
     tags: ['Three.js', 'Rapier', 'Performance'],
   },

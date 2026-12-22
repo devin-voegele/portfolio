@@ -53,7 +53,7 @@ const Architecture = (
       <li><code>/lab</code>: Signal Pit, the physics sandbox</li>
       <li><code>/seo</code> and <code>/de/seo</code>: the SEO services page in English and German</li>
       <li><code>/blog</code> and <code>/blog/[post]</code>: writing, one static route per post</li>
-      <li><code>/docs</code>: this documentation, also served at docs.voegele.dev</li>
+      <li><code>/docs</code>: this documentation</li>
     </ul>
 
     <h2>Rendering</h2>
@@ -346,33 +346,34 @@ gsap.ticker.lagSmoothing(0)`}</code></pre>
 const Seo = (
   <>
     <p>
-      The site&apos;s canonical home is <strong>voegele.dev</strong>. SEO here is mostly about feeding
-      Google a clean, consistent identity — partly to correct a knowledge panel that mislabels me.
+      The site&apos;s canonical home is <strong>www.voegele.dev</strong>. SEO here is mostly about giving
+      Google one clean, consistent identity, partly to correct a knowledge panel that mislabelled me.
     </p>
 
     <h2>Entity graph</h2>
     <p>
-      <code>app/layout.tsx</code> ships a JSON-LD <code>@graph</code> with three linked nodes — a{' '}
+      <code>app/layout.tsx</code> ships a JSON-LD <code>@graph</code> with four linked nodes: a{' '}
       <strong>Person</strong> (stable <code>@id</code>, job title, employer, and <code>sameAs</code>{' '}
-      links to GitHub and LinkedIn), a <strong>WebSite</strong>, and a <strong>ProfilePage</strong>.
+      links to GitHub, LinkedIn and Wikidata), the <strong>Organization</strong> I co-founded, a{' '}
+      <strong>WebSite</strong> and a <strong>ProfilePage</strong>.
       Content pages add their own typed schema that points back at the same Person:
     </p>
     <ul>
       <li><strong>BlogPosting</strong> on each post, authored by the Person node</li>
       <li><strong>CreativeWork</strong> on each case study</li>
+      <li><strong>BreadcrumbList</strong> on both</li>
     </ul>
 
     <h2>Sitemaps &amp; robots</h2>
     <p>
-      The apex sitemap (<code>app/sitemap.ts</code>) lists the home page, blog, posts, case studies and
-      lab. The docs subdomain serves its own separate sitemap and robots, since Google treats it as a
-      distinct host.
+      One sitemap (<code>app/sitemap.ts</code>) lists the home page, blog, posts, case studies, lab and these docs.
+      Retired pages and short copies of a case study stay reachable but carry <code>noindex</code>.
     </p>
 
     <h2>Principles</h2>
     <ul>
-      <li>Consistency over volume — same name, title and links everywhere the entity appears</li>
-      <li>No personal data in schema — work-based signals only, by deliberate choice</li>
+      <li>Consistency over volume: same name, title and links everywhere the entity appears</li>
+      <li>Work first in the schema: role, employer, projects and profiles, nothing that is not already public</li>
       <li>&quot;Motorsport&quot;, never a direct &quot;Formula 1&quot; association</li>
     </ul>
   </>

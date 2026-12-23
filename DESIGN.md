@@ -37,8 +37,8 @@ come from (Devin does not want the name translated).
 ## Rules
 
 - Straw is for actions and the two dots of the ö. If everything is straw, nothing is.
-- One canvas, in the root layout, so the flock survives page changes. The laptop in the
-  UNCAPPD chapter is the one exception, and it only draws when it moves.
+- One canvas, in the root layout, so the flock survives page changes. The laptop (on phones: the
+  phone) in the UNCAPPD chapter is the one exception, and it only draws when it moves.
 - `<FlockSpot form="…">` is the only way to call the flock. It renders a line drawing
   on the server, which is what people without WebGL or with reduced motion see.
 - Text never depends on the flock. The h1 is real text; birds replace the paint, not the words.
@@ -48,6 +48,7 @@ come from (Devin does not want the name translated).
 
 - Simulation and drawing are both on the GPU. Bird count is one number (`instanceCount`),
   so it can drop at runtime without rebuilding anything.
+- Headlines change width in 1.25% steps on phones: every new width makes the browser cut the font again.
 - Full 5,184 birds, reduced 2,700, phones 1,600. DPR 1.5 at most.
 - The loop stops on hidden tabs, on the blog and docs, and while the Signal Pit is on screen.
 
@@ -75,22 +76,36 @@ spreads on the width axis, the others fold to make room, the word never changes 
 spring. It sweeps through once on load to show that it can. Works with a finger; static with
 reduced motion.
 
-## The laptop
+## The laptop, and the phone
 
-The new uncappd.ch on a 3D laptop (`components/home/uncappd/`). `model.ts` is the three.js
-body, `screen.ts` the scenes on the screen, `Laptop.tsx` ties them to the page. The screen is
-real DOM laid on the glass with a CSS matrix, so it is sharp and scrolls natively.
+The new uncappd.ch on a 3D device you can use (`components/home/uncappd/`): a laptop, and
+below 768 px a phone with the site's own mobile layout. `Device.tsx` ties it to the page,
+`laptop.ts` and `phone.ts` are the three.js bodies, `kit.ts` the shader they share,
+`pages.tsx` the two layouts, `sites.ts` their measurements, `screen.ts` what moves on them,
+`ceiling.ts` the slab that bursts in the hero, taken over from UNCAPPD as it is.
+The screen is real DOM laid on the glass with a CSS matrix, so it is sharp and scrolls natively.
 
-- The lid follows the page scroll. When it is open the UNCAPPD hero plays its own intro.
+- The lid follows the page scroll; the phone comes in with its back to you and turns round.
+  Once it is open the UNCAPPD hero plays its own intro.
 - It never takes the scroll by itself: click or tap the screen first, Escape or a click
-  outside lets go. Until then the page only nudges it a little on the way out.
-- The keyboard is lit by whatever colour is on the screen.
+  outside lets go. Until then the page only nudges it on the way out, enough
+  for the ceiling to come down and burst.
+- The keyboard is lit by whatever colour is on the screen; the phone's status bar takes it.
 - The hero and the six steps are rebuilt live from UNCAPPD's own layers and code. Everything
-  else is a picture of the page, in `public/work/uncappd/` (1600 px, and 800 px for phones).
-  The founders are left out on purpose: no face photos here.
-- Hero layers load near the chapter, the rest only when somebody scrolls the laptop.
-- Without WebGL or with reduced motion: one picture.
-- One laptop on the whole site. A second one would turn it into a template.
+  else is a picture of the page, in `public/work/uncappd/` (`m-` is the phone's, 780 px).
+  The founders are left out on purpose: this shows the interface, not other people.
+- The device is set up in a quiet moment after the page has loaded, in small steps, so it is
+  there before anyone arrives. While it is not ready its place stays empty: the still picture
+  is never shown first and swapped, that looked like a glitch.
+- Everything below the hero loads later: on the laptop once somebody uses it, on the phone only
+  the parts that are coming up.
+- Without WebGL or with reduced motion: one picture (`uncappd-hero.webp`, `uncappd-mobile.webp`).
+- One device on the whole site. A second one would turn it into a template.
 
-When the new site changes or goes live: retake the pictures, and update the caption in
-`Laptop.tsx`, the state in `Uncappd.tsx` and the case study.
+What keeps it smooth, so please keep it: a page laid out at the size of the device (a desktop
+page squeezed onto a phone was the lag), parts out of sight are `display: none`, the wordmark
+is drawn on a canvas and not as SVG, nothing is drawn while nothing moves.
+
+The source is version 2 of the site (`uncappd/web-v2`, 1440 x 900 and 390 x 794). When it changes
+or goes live: retake the pictures at both sizes, check the numbers in `sites.ts`, and update the caption in
+`Device.tsx`, the state in `Uncappd.tsx` and the case study.

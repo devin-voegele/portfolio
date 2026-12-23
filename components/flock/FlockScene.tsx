@@ -397,6 +397,8 @@ export default function FlockScene({ tier, running, onReady }: { tier: PerfTier;
       frameloop={running ? 'always' : 'never'}
       camera={{ fov: FOV, position: [0, 0, CAM_Z], near: 1, far: 60 }}
       gl={{ antialias: true, alpha: true, powerPreference: 'high-performance', stencil: false }}
+      // asking a shader for its errors makes the page wait for the driver, right at the start
+      onCreated={({ gl }) => void (gl.debug.checkShaderErrors = process.env.NODE_ENV !== 'production')}
       style={{ pointerEvents: 'none' }}
     >
       <Birds tier={tier} onReady={onReady} />

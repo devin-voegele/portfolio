@@ -41,8 +41,9 @@ const data: CaseStudyData = {
       heading: 'The story site',
       paragraphs: [
         'uncappd.ch tells one story as you scroll: a 05:00 alarm nobody sees, a mountain, two worlds, the link between them, and a harpy eagle taking off. The footer brings you back with “Rewind to 05:00”.',
-        'The picture above is the second version, which is not live yet. Its idea is in the name: no ceiling. Everything starts pressed flat under a line and pushes through it. Each letter of the wordmark is drawn in code for whatever height it has at that moment, so the word climbs like a mountain range and keeps growing as you scroll, until the letters close into one wall.',
-        'The look is a Swiss sports poster, black-and-white cut-outs on flat colour. The story pictures are line reliefs with real depth, written in raw WebGL2, and a mountain biker rides up the six steps from stranger to partner. The page ships about 49 KB of gzipped JavaScript and still works without WebGL, without JavaScript and with reduced motion.',
+        'The picture above is the second version, which is not live yet. Its idea is in the name: no ceiling. As you scroll, one comes down on the wordmark, presses it flat, cracks where the letters push and bursts, and they shoot out past the top of the screen.',
+        'Each letter is drawn in code for whatever height it has at that moment, so the word can be squashed, stand like a mountain range or close into one red wall. The flight of every shard depends on nothing but the scroll position: scroll back and the ceiling puts itself together again.',
+        'The look is a Swiss sports poster, black-and-white cut-outs on flat colour. The story pictures are line reliefs with real depth, written in raw WebGL2, and a mountain biker rides up the six steps from stranger to partner. The page ships about 55 KB of gzipped JavaScript and still works without WebGL, without JavaScript and with reduced motion.',
         'The first version, the one on uncappd.ch today, went the other way: polished chrome lettering, a liquid cursor reveal and one particle field that turned into every chapter.',
         'It also explains the product honestly: the spotlight places are marked open instead of filled with invented athletes, and an interactive match score shows how fit is weighed.',
       ],
@@ -59,7 +60,7 @@ const data: CaseStudyData = {
   highlights: [
     'Co-founder; design and development of the full digital experience',
     'A wordmark without a fixed height, drawn letter by letter in code',
-    'About 49 KB of gzipped JavaScript for the whole story page',
+    'About 55 KB of gzipped JavaScript for the whole story page, WebGL2 written by hand',
     'Consent and privacy rules enforced in a tested domain layer',
     'Fit scored first, reach last: 800 followers who live the sport can beat 50,000 who don’t',
   ],

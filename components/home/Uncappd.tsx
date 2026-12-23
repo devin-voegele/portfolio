@@ -3,13 +3,13 @@ import { Wing } from '@/components/site/Wing'
 import { Wire } from '@/components/site/Wire'
 import { Blade } from '@/components/site/Blade'
 import { FlockSpot } from '@/components/flock/FlockSpot'
-import { Laptop } from './uncappd/Laptop'
+import { Device } from './uncappd/Device'
 
 const builds = [
   {
     title: 'The story site',
     state: 'Redesign, pre-launch',
-    body: 'The idea is no ceiling: letters start pressed flat under a line, push through it and climb like a mountain range. TypeScript without a framework, about 49 KB of gzipped JavaScript.',
+    body: 'The idea is no ceiling: one comes down on the wordmark as you scroll, until the letters crack it and shoot out of the top. TypeScript without a framework, about 55 KB of gzipped JavaScript.',
   },
   {
     title: 'The app',
@@ -37,7 +37,7 @@ export function Uncappd() {
 
       <Wing lines={['UNCAPPD']} from={62.5} to={150} className="wing-full mt-10" />
 
-      <Laptop className="mx-auto mt-6 max-w-[min(74rem,124svh)]" />
+      <Device className="mx-auto mt-6 max-w-[min(74rem,124svh)]" />
 
       <div className="mt-20 grid gap-x-[5vw] gap-y-10 md:grid-cols-2">
         {builds.map((b) => (

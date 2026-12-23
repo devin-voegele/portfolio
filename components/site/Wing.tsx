@@ -22,6 +22,7 @@ export function Wing({ as: Tag = 'h2', lines, from = 60, to = 125, wrap = false,
   useGSAP(
     () => {
       const mm = gsap.matchMedia()
+      const small = window.matchMedia('(max-width: 767px)').matches
       mm.add(`(prefers-reduced-motion: no-preference)${wrap ? ' and (min-width: 768px)' : ''}`, () => {
         gsap.utils.toArray<HTMLElement>('[data-line]', ref.current).forEach((line, i) => {
           gsap.fromTo(
@@ -30,6 +31,8 @@ export function Wing({ as: Tag = 'h2', lines, from = 60, to = 125, wrap = false,
             {
               fontStretch: `${to}%`,
               ease: 'none',
+              // every new width makes the browser cut the font again; phones get steps too small to see
+              modifiers: small ? { fontStretch: (v: string) => `${Math.round(parseFloat(v) / 1.25) * 1.25}%` } : undefined,
               scrollTrigger: { trigger: line, start: `top ${100 - i * 4}%`, end: `top ${58 - i * 4}%`, scrub: 0.5 },
             },
           )

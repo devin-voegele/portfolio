@@ -31,29 +31,39 @@ export function glyph(c: string, { w, h, s, t }: Form): string {
   return "";
 }
 
-const NS = "http://www.w3.org/2000/svg";
+/** Drawn on a canvas instead of the original's SVG: there the browser re-plans its layers for every letter that grows. */
 export class Word {
-  svg = document.createElementNS(NS, "svg"); paths: SVGPathElement[] = [];
+  private g: CanvasRenderingContext2D; private k = 1;
+  /** a line across the whole width that holds the letters down: height on screen and bend */
+  cap: { y: number; bend: number } | null = null;
   /** current and target height as a share of the frame height, plus speed */
   h: number[]; goal: number[]; v: number[]; 
   /** 0 = normal letters, 1 = counters and gaps closed to a solid wall */
   fill = 0; stiff = 120; drag = 13; bold = 0.335;
   /** px between the frame's bottom edge and each letter's own baseline, and how far the row may spill sideways */
   base: number[]; bleed = 0;
-  constructor(public el: HTMLElement, public text: string, rest: number[], public w: number, public H: number) {
-    this.h = [...rest]; this.goal = [...rest]; this.v = rest.map(() => 0); this.base = rest.map(() => 0);
-    const { svg } = this; svg.setAttribute("viewBox", `0 0 ${w} ${H}`); svg.setAttribute("width", String(w)); svg.setAttribute("height", String(H)); svg.setAttribute("overflow", "visible");
-    for (let i = 0; i < text.length; i++) { const p = document.createElementNS(NS, "path"); svg.append(p); this.paths.push(p); } el.replaceChildren(svg);
+  constructor(public canvas: HTMLCanvasElement, public text: string, rest: number[], public w: number, public H: number, private pad: number) {
+    this.h = [...rest]; this.goal = [...rest]; this.v = rest.map(() => 0); this.base = rest.map(() => 0); this.g = canvas.getContext("2d")!;
   }
+  /** device pixels per layout pixel */
+  scale(k: number) { this.k = k; this.canvas.width = Math.round((this.w + this.pad * 2) * k); this.canvas.height = Math.round(this.H * k); }
   /** letter widths differ a little, like in a real typeface */
   private static W: Record<string, number> = { U: 1, N: 1.06, C: 0.98, A: 1.02, P: 0.95, D: 1 };
   slots() { const e = this.bleed * this.fill, W = this.w + 2 * e, g = W * 0.0135 * (1 - this.fill), sum = [...this.text].reduce((a, c) => a + Word.W[c], 0), u = (W - g * (this.text.length - 1)) / sum; let x = -e; return [...this.text].map((c) => { const r = { x, w: u * Word.W[c] }; x += r.w + g; return r; }); }
   step(dt: number) { let live = false; for (let i = 0; i < this.h.length; i++) { const d = this.goal[i] - this.h[i]; this.v[i] += d * this.stiff * dt; this.v[i] *= Math.exp(-this.drag * dt); this.h[i] += this.v[i] * dt; if (Math.abs(d) > 0.0004 || Math.abs(this.v[i]) > 0.0008) live = true; } return live; }
   draw() {
+    const { g, k, cap, pad } = this, W = this.w + pad * 2;
+    g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, this.H); g.fillStyle = "#d52b16";
     this.slots().forEach(({ x, w }, i) => {
-      const s = w * lerp(this.bold, 0.505, this.fill), h = Math.max(6, this.h[i] * this.H), p = this.paths[i];
-      p.setAttribute("d", glyph(this.text[i], { w: w + this.fill, h, s, t: Math.min(s * 0.92, w * 0.33) + this.fill * h * 0.5 })); p.setAttribute("transform", `translate(${n(x)} ${n(this.H - this.base[i])})`);
+      const s = w * lerp(this.bold, 0.505, this.fill), h = Math.max(6, this.h[i] * this.H);
+      g.setTransform(k, 0, 0, k, (x + pad) * k, (this.H - this.base[i]) * k);
+      g.fill(new Path2D(glyph(this.text[i], { w: w + this.fill, h, s, t: Math.min(s * 0.92, w * 0.33) + this.fill * h * 0.5 })));
     });
+    // the last hairlines between the letters, where the original turns the ground red
+    if (this.fill > 0.9) { g.setTransform(k, 0, 0, k, 0, 0); g.globalAlpha = Math.min(1, (this.fill - 0.9) / 0.09); g.fillRect(0, 0, W, this.H); g.globalAlpha = 1; }
+    if (!cap) return;
+    g.setTransform(k, 0, 0, k, 0, 0); g.strokeStyle = "#0f1316"; g.lineWidth = 5;
+    g.beginPath(); g.moveTo(0, cap.y + cap.bend * 0.4); g.quadraticCurveTo(W / 2, cap.y - cap.bend * 0.8, W, cap.y + cap.bend * 0.4); g.stroke();
   }
 }
 

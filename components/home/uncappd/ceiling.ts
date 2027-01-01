@@ -59,6 +59,8 @@ export class Ceiling {
     const make = (v: string, f: string) => { const p = gl.createProgram()!; for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]] as [number, string][]) { const o = gl.createShader(t)!; gl.shaderSource(o, s); gl.compileShader(o); gl.attachShader(p, o); } gl.linkProgram(p); return p; };
     this.slab = make(VERT, FRAG); this.beam = make(BEAM_V, BEAM_F); this.va = gl.createVertexArray()!; this.vb = gl.createVertexArray()!; this.bufA = gl.createBuffer()!; this.bufB = gl.createBuffer()!;
   }
+  /** whether the driver is done, without making the page wait for the answer */
+  compiled() { const gl = this.gl, ext = gl.getExtension("KHR_parallel_shader_compile"); return !ext || gl.isContextLost() || [this.slab, this.beam].every((p) => gl.getProgramParameter(p, ext.COMPLETION_STATUS_KHR)); }
   /** second step, a moment later: by then the graphics driver has compiled the shaders on its own */
   link() {
     const gl = this.gl; for (const p of [this.slab, this.beam]) if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || "ceiling shader"); for (const k of ["uRes", "uY", "uT", "uDeep", "uPress", "uCrack", "uVp", "uCam", "uDpr", "uGape"]) this.u[k] = gl.getUniformLocation(this.slab, k); this.ub = gl.getUniformLocation(this.beam, "uRes"); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthFunc(gl.LEQUAL);

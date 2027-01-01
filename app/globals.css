@@ -85,7 +85,8 @@ section[id] { scroll-margin-top: 4rem; }
   .flock-fallback { transition: opacity 0.6s linear; }
   html[data-flock='on'] .flock-fallback { opacity: 0; }
   html[data-flock='none'] .needs-flock { display: none; }
-  .page { position: relative; z-index: 1; transition: opacity 0.3s linear; }
+  /* clipped sideways: the pages on the 3D device are laid out at full size before they are scaled down */
+  .page { position: relative; z-index: 1; overflow-x: clip; transition: opacity 0.3s linear; }
   html[data-finding] .page { opacity: 0; transition-duration: 0.15s; }
   html[data-finding] [data-site-header] { background: none; }
   html[data-finding] [data-site-header] > div { visibility: hidden; }

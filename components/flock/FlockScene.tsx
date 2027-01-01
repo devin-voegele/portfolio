@@ -338,12 +338,28 @@ class Sim {
 function Birds({ tier, onReady }: { tier: PerfTier; onReady: () => void }) {
   const gl = useThree((s) => s.gl)
   const setDpr = useThree((s) => s.setDpr)
+  const scene = useThree((s) => s.scene)
+  const camera = useThree((s) => s.camera)
   const sim = useMemo(() => new Sim(gl, countFor(tier, window.innerWidth), window.innerWidth, window.innerHeight), [gl]) // eslint-disable-line react-hooks/exhaustive-deps
   const slow = useRef({ t: 0, n: 0, before: 0, count: 0, done: false })
   const frames = useRef(0)
+  const mesh = useRef<THREE.Mesh>(null)
+  const ready = useRef(false)
 
   useEffect(() => sim.setCount(countFor(tier, window.innerWidth), window.innerWidth), [tier, sim])
   useEffect(() => () => sim.dispose(), [sim])
+
+  // Nothing is drawn until the driver has compiled the shaders on its own. Drawing right
+  // away made the whole page wait for it, most of a second on somebody's first visit.
+  useEffect(() => {
+    let gone = false
+    const go = () => {
+      if (gone || !mesh.current) return
+      mesh.current.visible = ready.current = true
+    }
+    Promise.all([gl.compileAsync(sim.scene, sim.cam), gl.compileAsync(scene, camera)]).then(go, go)
+    return () => void (gone = true)
+  }, [gl, sim, scene, camera])
 
   // letters and wires are measured from the page: sample them again when it changes
   useEffect(() => {
@@ -364,6 +380,7 @@ function Birds({ tier, onReady }: { tier: PerfTier; onReady: () => void }) {
   }, [sim, tier])
 
   useFrame(({ camera, size }, raw) => {
+    if (!ready.current) return
     const dt = Math.min(raw, 0.12)
     sim.step(gl, camera, dt, size.width, size.height)
     if (++frames.current === 3) onReady()
@@ -387,7 +404,7 @@ function Birds({ tier, onReady }: { tier: PerfTier; onReady: () => void }) {
     } else if (s.before) s.done = true
   })
 
-  return <mesh geometry={sim.geo} material={sim.birds} frustumCulled={false} />
+  return <mesh ref={mesh} visible={false} geometry={sim.geo} material={sim.birds} frustumCulled={false} />
 }
 
 export default function FlockScene({ tier, running, onReady }: { tier: PerfTier; running: boolean; onReady: () => void }) {

@@ -8,7 +8,7 @@ import { Device } from './uncappd/Device'
 const builds = [
   {
     title: 'The story site',
-    state: 'Redesign, pre-launch',
+    state: 'Redesign concept',
     body: 'The idea is no ceiling: one comes down on the wordmark as you scroll, until the letters crack it and shoot out of the top. TypeScript without a framework, about 55 KB of gzipped JavaScript.',
   },
   {

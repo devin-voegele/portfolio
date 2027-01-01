@@ -171,6 +171,17 @@ export function Nav() {
         away && !open && '-translate-y-full',
       )}
     >
+      {/* first stop for the keyboard; a jump by hand, because smooth scrolling would swallow the focus */}
+      <a
+        href="#content"
+        onClick={(e) => {
+          e.preventDefault()
+          document.getElementById('content')?.focus()
+        }}
+        className="absolute left-gutter top-3 z-20 -translate-y-24 bg-straw px-4 py-3 font-semibold text-night focus:translate-y-0"
+      >
+        Skip to content
+      </a>
       <div className="relative z-10 flex items-center justify-between px-gutter py-4">
         <Link href="/" aria-label="Devin Vögele, home" className={cn('-m-2 p-2 text-bone', open && '[--logo-accent:#0b0912]')}>
           <Logo size={34} />

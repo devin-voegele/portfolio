@@ -27,6 +27,8 @@ export interface Model {
   move(to: Goal, dt: number): number
   /** Draws, but only if something changed. */
   draw(tone: THREE.Color): Shown | null
+  /** Resolves once the graphics process has worked off everything asked of it so far. */
+  idle(): Promise<void>
   dispose(): void
 }
 
@@ -154,6 +156,19 @@ export async function studio(canvas: HTMLCanvasElement, maxDpr: number, fov: num
         uniforms: { uColor: { value: new THREE.Color(hex) }, uMetal: { value: metal }, uRough: { value: rough }, uLit: { value: lit }, uRim: { value: rim }, uGlow: glow },
       }),
     warm: () => renderer.compileAsync(scene, camera),
+    idle() {
+      const gl = renderer.getContext() as WebGL2RenderingContext
+      const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
+      gl.flush()
+      return new Promise<void>((done) => {
+        const look = () => {
+          if (sync && !gl.isContextLost() && gl.getSyncParameter(sync, gl.SYNC_STATUS) !== gl.SIGNALED) return void setTimeout(look, 40)
+          gl.deleteSync(sync)
+          done()
+        }
+        look()
+      })
+    },
     resize(w: number, h: number) {
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, maxDpr))
       renderer.setSize(w, h, false)

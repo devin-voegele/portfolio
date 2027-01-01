@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import { cn } from '@/lib/utils'
 import { gsap } from '@/lib/gsap'
+import { hasWebGL2 } from '@/lib/quiet'
 import { usePerfMode } from '@/components/providers/PerfProvider'
 import { ALL, DesktopPage, MobilePage, StatusBar } from './pages'
 import { clamp, damp, quiet } from './maths'
@@ -21,7 +22,7 @@ const kindNow = (): Kind => (window.matchMedia(SMALL).matches ? 'phone' : 'lapto
 const loadAll = (kind: Kind) => Promise.all([kinds[kind].load(), import('./kit'), import('./screen')])
 
 /**
- * The new UNCAPPD site on a device you can use: a laptop, or on small screens a phone
+ * The UNCAPPD redesign concept on a device you can use: a laptop, or on small screens a phone
  * with the site's own mobile layout. The lid opens (the phone turns round) with the page
  * scroll; then the site plays its own intro. Click or tap the screen and it turns to face
  * you, and the wheel, your finger or the arrow keys scroll the site instead of the page.
@@ -47,32 +48,39 @@ export function Device({ className }: { className?: string }) {
   const hold = useRef(false)
 
   useEffect(() => {
-    if (!stage.current) return
-    if (tier === 'off' || !document.createElement('canvas').getContext('webgl2')) return setStill(true)
+    const el = stage.current
+    if (!el) return
+    if (tier === 'off') return setStill(true)
     setStill(false)
     const small = window.matchMedia(SMALL)
     const pick = () => setKind(kindNow())
-    const start = () => {
-      clearTimeout(early)
-      io.disconnect()
-      pick()
-      small.addEventListener('change', pick)
-      setTouch(window.matchMedia('(pointer: coarse)').matches)
-      setNear(true)
-    }
-    // Set up in a quiet moment after the page has loaded, or a few screens ahead of a fast
-    // reader, so the device is there before anyone arrives. With data saver only the latter.
-    const io = new IntersectionObserver(([e]) => e.isIntersecting && start(), { rootMargin: '2600px 0px' })
     let gone = false
-    const saver = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
-    const early = window.setTimeout(() => {
-      if (!saver) void quiet(1000).then(() => gone || start())
-    }, 2200)
-    io.observe(stage.current)
+    let early = 0
+    let io: IntersectionObserver | undefined
+    void quiet(600).then(() => {
+      if (gone) return
+      if (!hasWebGL2()) return setStill(true)
+      const start = () => {
+        clearTimeout(early)
+        io?.disconnect()
+        pick()
+        small.addEventListener('change', pick)
+        setTouch(window.matchMedia('(pointer: coarse)').matches)
+        setNear(true)
+      }
+      // Set up in a quiet moment after the page has loaded, or a few screens ahead of a fast
+      // reader, so the device is there before anyone arrives. With data saver only the latter.
+      io = new IntersectionObserver(([e]) => e.isIntersecting && start(), { rootMargin: '2600px 0px' })
+      const saver = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
+      early = window.setTimeout(() => {
+        if (!saver) void quiet(1000).then(() => gone || start())
+      }, 2200)
+      io.observe(el)
+    })
     return () => {
       gone = true
       clearTimeout(early)
-      io.disconnect()
+      io?.disconnect()
       small.removeEventListener('change', pick)
     }
   }, [tier])
@@ -258,7 +266,8 @@ export function Device({ className }: { className?: string }) {
       document.addEventListener('pointerdown', outside)
       document.addEventListener('keydown', esc)
       setReady(true)
-      void quiet(1500).then(() => {
+      // A second graphics context while the first is still compiling would make the page wait in line.
+      void model.idle().then(() => quiet(1500)).then(() => {
         if (!gone) void screen.build(() => gone)
       })
 
@@ -301,14 +310,14 @@ export function Device({ className }: { className?: string }) {
         <div className={cn('absolute inset-0 [@media(scripting:none)]:opacity-100', !still && 'opacity-0')}>
           <Image
             src="/work/uncappd-hero.webp"
-            alt="The new UNCAPPD homepage: a skier in mid-air over a wordmark whose red letters climb like a mountain range, under the line “The place where everything begins.”"
+            alt="My concept for the UNCAPPD homepage: a skier in mid-air over a wordmark whose red letters climb like a mountain range, under the line “The place where everything begins.”"
             fill
             sizes="(min-width: 1024px) 70vw, 92vw"
             className="hidden object-contain px-[4%] pb-[10%] pt-[3%] md:block"
           />
           <Image
             src="/work/uncappd-mobile.webp"
-            alt="The new UNCAPPD homepage on a phone: a skier in mid-air in front of a wordmark whose red letters climb up out of the mountains, under the line “The place where everything begins.”"
+            alt="My concept for the UNCAPPD homepage on a phone: a skier in mid-air in front of a wordmark whose red letters climb up out of the mountains, under the line “The place where everything begins.”"
             fill
             sizes="92vw"
             className="object-contain md:hidden"
@@ -322,7 +331,7 @@ export function Device({ className }: { className?: string }) {
                 ref={page}
                 tabIndex={0}
                 role="region"
-                aria-label={`The new UNCAPPD site on a ${kind}. Scroll it with the arrow keys, leave with Escape.`}
+                aria-label={`My concept for the UNCAPPD site on a ${kind}. Scroll it with the arrow keys, leave with Escape.`}
                 data-lenis-prevent={held ? '' : undefined}
                 className={cn('absolute inset-x-0 bottom-0 cursor-pointer outline-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden', held ? 'cursor-default overflow-y-auto' : 'overflow-hidden')}
                 style={{ top, overscrollBehavior: 'auto' }}
@@ -340,7 +349,7 @@ export function Device({ className }: { className?: string }) {
         )}
       </div>
       <p className="mx-auto mt-3 text-center text-mist">
-        The next version of uncappd.ch, not live yet.
+        My redesign concept for uncappd.ch.
         {!still && (
           <span className={cn('block text-bone', !ready && 'invisible')}>
             {touch ? (held ? 'Now swipe. Tap outside to let go.' : 'Tap the screen to scroll through it.') : held ? 'Now scroll. Click outside to let go.' : 'Click the screen to scroll through it.'}

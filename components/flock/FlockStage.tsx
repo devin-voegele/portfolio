@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation'
 import Lenis from 'lenis'
 import { gsap, ScrollTrigger } from '@/lib/gsap'
 import { usePerfMode } from '@/components/providers/PerfProvider'
+import { hasWebGL2, quiet as pause } from '@/lib/quiet'
 import { flock, hasSpots, isQuiet, subscribeSpots } from './store'
 
 // three + R3F load after the page is interactive, and only where birds are called.
@@ -26,10 +27,17 @@ export function FlockStage() {
   const [hidden, setHidden] = useState(false)
 
   useEffect(() => {
-    setSupported(!!document.createElement('canvas').getContext('webgl2'))
+    let gone = false
+    // after the first paint: asking starts the graphics process, and the page would wait for it
+    void pause(300).then(() => {
+      if (!gone) setSupported(hasWebGL2())
+    })
     const onVis = () => setHidden(document.hidden)
     document.addEventListener('visibilitychange', onVis)
-    return () => document.removeEventListener('visibilitychange', onVis)
+    return () => {
+      gone = true
+      document.removeEventListener('visibilitychange', onVis)
+    }
   }, [])
 
   const on = wanted && supported === true && tier !== 'off'

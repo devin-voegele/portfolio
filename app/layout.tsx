@@ -158,7 +158,7 @@ export default function RootLayout({
         <PerfProvider>
           <FlockStage />
           <Nav />
-          <div className="page">{children}</div>
+          <div id="content" tabIndex={-1} className="page outline-none">{children}</div>
         </PerfProvider>
       </body>
     </html>

@@ -83,7 +83,8 @@ function hero(root: HTMLElement, { W, H, layout, hero: { pad, bold, ridge: floor
     async build(gone: () => boolean) {
       try {
         const made = new Ceiling(glass, W < 700)
-        await new Promise((r) => setTimeout(r, 160)) // the driver compiles on its own; asking earlier would make the page wait
+        do await new Promise((r) => setTimeout(r, 80)) // the driver compiles on its own
+        while (!made.compiled() && !gone())
         await quiet()
         if (gone()) return made.dispose()
         made.link()

@@ -49,7 +49,11 @@ come from (Devin does not want the name translated).
 - Simulation and drawing are both on the GPU. Bird count is one number (`instanceCount`),
   so it can drop at runtime without rebuilding anything.
 - Headlines change width in 1.25% steps on phones: every new width makes the browser cut the font again.
+- `.page` is clipped sideways: the site on the device is laid out at full size before it is scaled down, and without the clip it made the whole page wider than a small phone. Test at 346 px.
 - Full 5,184 birds, reduced 2,700, phones 1,600. DPR 1.5 at most.
+- Never make the page wait for the graphics driver: ask for WebGL once and after the first paint
+  (`lib/quiet.ts`), compile shaders with `compileAsync` before the first drawing, and create a second
+  context only when the first one has finished (`model.idle()`). Each of these cost up to a second.
 - The loop stops on hidden tabs, on the blog and docs, and while the Signal Pit is on screen.
 
 ## The finder
@@ -61,6 +65,13 @@ Results come from the same lists the pages use (`lib/find.ts`), forgive typos an
 and update instantly: only the birds move, never the list. Pages without a flock (blog, docs, lab) get plain letters,
 as does anyone without WebGL or with reduced motion. No shareable query URL on purpose, so
 nobody can link to this site "writing" something for them.
+
+## Floor 13
+
+The studio has its own look, so here it is a project like the others (`app/work/floor13/`), plus one
+line with a link in the contact section, on the SEO pages, in the footer and in the finder. Not in the
+hero or the About text: this site says developer first. Its pictures are photographs of the live site
+(`public/work/floor13/`, `m-` = phone); take new ones when the studio's site changes.
 
 ## Draw me a line
 
@@ -78,7 +89,7 @@ reduced motion.
 
 ## The laptop, and the phone
 
-The new uncappd.ch on a 3D device you can use (`components/home/uncappd/`): a laptop, and
+The redesign concept for uncappd.ch on a 3D device you can use (`components/home/uncappd/`): a laptop, and
 below 768 px a phone with the site's own mobile layout. `Device.tsx` ties it to the page,
 `laptop.ts` and `phone.ts` are the three.js bodies, `kit.ts` the shader they share,
 `pages.tsx` the two layouts, `sites.ts` their measurements, `screen.ts` what moves on them,
@@ -106,6 +117,7 @@ What keeps it smooth, so please keep it: a page laid out at the size of the devi
 page squeezed onto a phone was the lag), parts out of sight are `display: none`, the wordmark
 is drawn on a canvas and not as SVG, nothing is drawn while nothing moves.
 
-The source is version 2 of the site (`uncappd/web-v2`, 1440 x 900 and 390 x 794). When it changes
-or goes live: retake the pictures at both sizes, check the numbers in `sites.ts`, and update the caption in
-`Device.tsx`, the state in `Uncappd.tsx` and the case study.
+The source is version 2 (`uncappd/web-v2`, 1440 x 900 and 390 x 794). It is shown as Devin's concept,
+because uncappd.ch itself stays different. When it changes: retake the pictures at both sizes and
+check the numbers in `sites.ts`. If it ever goes live: caption in `Device.tsx`, state in
+`Uncappd.tsx`, case study.

@@ -26,7 +26,7 @@ export const DEFAULT_OG = {
 export const SITE = 'https://www.voegele.dev'
 
 /** Last time what the homepage says really changed (schema and sitemap). */
-export const HOME_UPDATED = '2026-12-22'
+export const HOME_UPDATED = '2027-01-01'
 
 /** JSON-LD for a script tag; a "<" in the data must not be able to close it. */
 export const ld = (data: object) => ({ __html: JSON.stringify(data).replace(/</g, '\\u003c') })

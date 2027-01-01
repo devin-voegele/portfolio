@@ -7,7 +7,7 @@ import { Wire } from '@/components/site/Wire'
 import { Footer } from '@/components/site/Footer'
 import { DrawLine } from './DrawLine'
 import { FlockSpot } from '@/components/flock/FlockSpot'
-import { EMAIL } from '@/lib/projects'
+import { EMAIL, STUDIO } from '@/lib/projects'
 
 /**
  * There is no backend: submitting writes the message in the visitor's own mail
@@ -40,6 +40,10 @@ export function Contact() {
             </p>
             <p className="mt-8 text-[clamp(1.15rem,1.9vw,1.7rem)] font-semibold tracking-[-0.02em]">
               <a href={`mailto:${EMAIL}`} className="tlink">{EMAIL}</a>
+            </p>
+            <p className="mt-8 max-w-[28em]">
+              Need a website of your own? I make those at{' '}
+              <a href={STUDIO} target="_blank" rel="noopener" className="tlink font-medium">Floor 13</a>, my small web design studio.
             </p>
           </div>
 

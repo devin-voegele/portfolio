@@ -24,7 +24,7 @@ export const QUAD_VERT = /* glsl */ `
 export const SIM_FRAG = /* glsl */ `
   ${COMMON}
   uniform sampler2D uPos, uVel, uRand, uA, uB, uPath;
-  uniform vec4 uInfo[16];
+  uniform vec4 uInfo[20];
   uniform vec4 uAncA, uAncB;       // centre xy, half size xy (world)
   uniform vec2 uMoveA, uMoveB;     // how far each anchor moved this frame
   uniform float uT, uDt, uFlowT, uFlowDt, uProg, uHaste;
@@ -153,7 +153,7 @@ export const BIRD_VERT = /* glsl */ `
   ${COMMON}
   uniform mat4 viewMatrix, projectionMatrix;
   uniform sampler2D uPos, uVel, uRand, uA, uB;
-  uniform vec4 uInfo[16];
+  uniform vec4 uInfo[20];
   uniform float uT, uFlowT, uProg, uPx, uDim, uInk, uAlive, uClear;
   uniform vec3 uSky;
   in vec3 position;

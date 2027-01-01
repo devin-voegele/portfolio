@@ -21,6 +21,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
     { url: `${baseUrl}/work/uncappd`, lastModified: new Date('2026-12-22') },
     { url: `${baseUrl}/work/metafix` },
+    { url: `${baseUrl}/work/floor13`, lastModified: new Date('2027-01-01') },
     { url: `${baseUrl}/work/formulagod` },
     { url: `${baseUrl}/work/getmoneymap` },
     { url: `${baseUrl}/lab` },

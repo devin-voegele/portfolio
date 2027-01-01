@@ -37,7 +37,8 @@ export interface SeoCopy {
   }
   /** Rendered as visible Q&A and as FAQPage schema, so the two always match. */
   faq: { eyebrow: string; title: string; items: { q: string; a: string }[] }
-  closing: { label: string; line1: string; line2: string; text: string; cta: string }
+  /** studio: for people who need a new website rather than a repair */
+  closing: { label: string; line1: string; line2: string; text: string; studio: string; studioLink: string; cta: string }
 }
 
 export const en: SeoCopy = {
@@ -178,6 +179,8 @@ export const en: SeoCopy = {
     line1: 'Ready to be',
     line2: 'found?',
     text: "Every project is different, so pricing is per project. Tell me about your site or your name and I'll come back with what I'd do and what it costs.",
+    studio: 'Need a new website rather than a repair? I make those at my small studio.',
+    studioLink: 'Visit Floor 13',
     cta: 'Start a conversation',
   },
 }
@@ -320,6 +323,8 @@ export const de: SeoCopy = {
     line1: 'Bereit, gefunden',
     line2: 'zu werden?',
     text: 'Jedes Projekt ist anders, darum gibt es Preise pro Projekt. Erzählen Sie mir von Ihrer Website oder Ihrem Namen, und ich melde mich mit einem Vorschlag und einem Preis.',
+    studio: 'Brauchen Sie statt einer Reparatur eine neue Website? Die baue ich in meinem kleinen Studio.',
+    studioLink: 'Floor 13 besuchen',
     cta: 'Gespräch starten',
   },
 }

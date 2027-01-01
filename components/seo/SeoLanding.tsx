@@ -5,7 +5,7 @@ import { Wire } from '@/components/site/Wire'
 import { Blade } from '@/components/site/Blade'
 import { Footer } from '@/components/site/Footer'
 import { FlockSpot } from '@/components/flock/FlockSpot'
-import { EMAIL } from '@/lib/projects'
+import { EMAIL, STUDIO } from '@/lib/projects'
 import { SerpMock } from './SerpMock'
 import { de, en, type Lang } from './copy'
 
@@ -127,7 +127,13 @@ export function SeoLanding({ lang = 'en' }: { lang?: Lang }) {
             <div className="pt-24"><Wire perch /></div>
           </FlockSpot>
           <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-8 py-12">
-            <p className="lead max-w-[32em]">{c.closing.text}</p>
+            <div>
+              <p className="lead max-w-[32em]">{c.closing.text}</p>
+              <p className="mt-5 max-w-[36em]">
+                {c.closing.studio}{' '}
+                <a href={lang === 'de' ? `${STUDIO}de/` : STUDIO} target="_blank" rel="noopener" className="tlink font-medium">{c.closing.studioLink}</a>
+              </p>
+            </div>
             <Blade href={mailto} tone="night">{c.closing.cta}</Blade>
           </div>
         </div>

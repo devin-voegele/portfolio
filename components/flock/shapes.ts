@@ -13,7 +13,7 @@ import type { Spot } from './store'
  */
 export const SIDE = 72 // 72 * 72 = 5184 birds at most
 export const MAX_BIRDS = SIDE * SIDE
-export const PATH_ROWS = 16
+export const PATH_ROWS = 20 // one per stream, also the size of uInfo in shaders.ts
 export const PATH_COLS = 128
 
 export const HOVER = 0

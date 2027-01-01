@@ -24,7 +24,7 @@ export interface FlowPath {
   z?: number
 }
 
-export type SignName = 'uncappd' | 'metafix' | 'formulagod' | 'getmoneymap' | 'seo'
+export type SignName = 'uncappd' | 'metafix' | 'floor13' | 'formulagod' | 'getmoneymap' | 'seo'
 export type FormName = SignName | 'classified' | 'mark' | 'name' | 'wires' | 'murmur' | 'word'
 
 const TAU = Math.PI * 2
@@ -82,6 +82,14 @@ const branch = sample(80, (t): Pt => {
   return [0.42 - 0.84 * smooth((t - 0.62) / 0.38), 0.16 + 0.46 * ((t - 0.62) / 0.38)]
 })
 
+// A lift with its doors half open, and somebody's handwritten 13 behind them.
+const arc = (cx: number, cy: number, r: number, from: number, to: number): Pt[] =>
+  sample(25, (t) => [cx + Math.cos(from + (to - from) * t) * r, cy + Math.sin(from + (to - from) * t) * r])
+const portal: Pt[] = [[-0.62, -0.9], [-0.62, 0.58], [0.62, 0.58], [0.62, -0.9], [-0.62, -0.9]]
+const arrow = (cx: number, up: 1 | -1): Pt[] =>
+  [[cx - 0.15, 0.85 - up * 0.11], [cx, 0.85 + up * 0.13], [cx + 0.15, 0.85 - up * 0.11], [cx - 0.15, 0.85 - up * 0.11]]
+const three: Pt[] = [...arc(0.09, 0.0, 0.125, Math.PI * 0.85, -Math.PI * 0.45), ...arc(0.09, -0.28, 0.155, Math.PI * 0.45, -Math.PI * 0.85)]
+
 export const signs: Record<SignName, FlowPath[]> = {
   uncappd: [
     { pts: loop(1, 1), closed: true, speed: 0.075, width: 0.075, weight: 0.52, tint: 0, z: 0.35, spark: 0.05 },
@@ -93,6 +101,15 @@ export const signs: Record<SignName, FlowPath[]> = {
     { pts: circle(-0.42, -0.62, 0.13), closed: true, speed: 0.2, width: 0.03, weight: 0.12, tint: 0 },
     { pts: circle(0.42, -0.02, 0.13), closed: true, speed: -0.2, width: 0.03, weight: 0.12, tint: 3 },
     { pts: circle(-0.42, 0.62, 0.13), closed: true, speed: 0.2, width: 0.03, weight: 0.12, tint: 2 },
+  ],
+  floor13: [
+    { pts: portal, closed: true, speed: 0.05, width: 0.035, weight: 0.42, tint: 0 },
+    { pts: [[-0.38, -0.84], [-0.38, 0.52]], closed: false, speed: 0.1, width: 0.035, weight: 0.12, tint: 2, z: 0.15 },
+    { pts: [[0.38, 0.52], [0.38, -0.84]], closed: false, speed: 0.1, width: 0.035, weight: 0.12, tint: 2, z: 0.15 },
+    { pts: arrow(-0.22, 1), closed: true, speed: 0.1, width: 0.02, weight: 0.07, tint: 0 },
+    { pts: arrow(0.22, -1), closed: true, speed: 0.1, width: 0.02, weight: 0.07, tint: 0 },
+    { pts: [[-0.25, 0.02], [-0.16, 0.12], [-0.16, -0.43]], closed: false, speed: 0.14, width: 0.025, weight: 0.07, tint: 3, z: -0.2 },
+    { pts: three, closed: false, speed: 0.12, width: 0.025, weight: 0.13, tint: 3, z: -0.2 },
   ],
   formulagod: [{ pts: circuit, closed: true, speed: 0.11, width: 0.05, weight: 1, tint: 0, spark: 0.14 }],
   getmoneymap: [

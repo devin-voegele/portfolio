@@ -8,6 +8,9 @@ import { Footer } from '@/components/site/Footer'
 import { FlockSpot } from '@/components/flock/FlockSpot'
 import { projects } from '@/lib/projects'
 import { breadcrumbs, ld, SITE } from '@/lib/seo'
+import { cn } from '@/lib/utils'
+
+interface Shot { src: string; alt: string; width: number; height: number }
 
 export interface CaseStudyData {
   slug: string
@@ -18,13 +21,27 @@ export interface CaseStudyData {
   stack: string[]
   status: string
   url?: string
-  /** schema.org @id of the company or product this is about */
-  about?: string
+  /** what this is about: the @id of something in the site-wide graph, or the schema.org node itself */
+  about?: string | Record<string, unknown>
   /** extra outbound links shown under the header */
   links?: { label: string; url: string }[]
-  cover?: { src: string; alt: string; width: number; height: number }
-  sections: { heading: string; paragraphs: string[] }[]
+  cover?: Shot
+  /** shots: pictures under the text, side by side; upright ones are phones */
+  sections: { heading: string; paragraphs: string[]; shots?: Shot[] }[]
   highlights: string[]
+}
+
+function Shots({ list }: { list: Shot[] }) {
+  const phone = list[0].height > list[0].width
+  return (
+    <div className={cn('mt-12 grid', phone ? 'mx-auto max-w-[62rem] grid-cols-3 gap-[clamp(0.6rem,2.5vw,2.5rem)]' : 'gap-[clamp(1rem,2.5vw,2.5rem)] md:grid-cols-2')}>
+      {list.map((p) => (
+        <div key={p.src} className="frame" style={{ '--c': phone ? 'clamp(0.6rem, 2vw, 2rem)' : 'clamp(1.2rem, 2.6vw, 2.6rem)' } as React.CSSProperties}>
+          <Image src={p.src} alt={p.alt} width={p.width} height={p.height} sizes={phone ? '(min-width: 1000px) 20rem, 32vw' : '(min-width: 768px) 48vw, 100vw'} className="h-auto w-full" />
+        </div>
+      ))}
+    </div>
+  )
 }
 
 /**
@@ -41,7 +58,7 @@ export function CaseStudy({ data }: { data: CaseStudyData }) {
     dateCreated: data.year,
     url: SITE + path,
     ...(data.cover && { image: SITE + data.cover.src }),
-    ...(data.about && { about: { '@id': data.about } }),
+    ...(data.about && { about: typeof data.about === 'string' ? { '@id': data.about } : data.about }),
     author: { '@id': 'https://www.voegele.dev/#person' },
     keywords: data.stack.join(', '),
   }
@@ -120,6 +137,7 @@ export function CaseStudy({ data }: { data: CaseStudyData }) {
                 </ul>
               )}
             </div>
+            {s?.shots && <Shots list={s.shots} />}
           </section>
         ))}
       </div>

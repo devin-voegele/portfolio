@@ -42,6 +42,18 @@ export const projects: Project[] = [
     live: 'https://www.metafix.dev',
   },
   {
+    slug: 'floor13',
+    title: 'Floor 13',
+    desc: 'My small web design studio. Its website is a lift: you ride it by scrolling, and every floor is a different 3D world.',
+    stack: ['three.js', 'Blender', 'TypeScript'],
+    year: '2027',
+    role: 'Founder, design and development',
+    form: 'floor13',
+    sign: 'The lift to a floor most buildings skip.',
+    href: '/work/floor13',
+    live: 'https://floor13.studio',
+  },
+  {
     slug: 'formulagod',
     title: 'FormulaGod',
     desc: 'A media and marketing platform for motorsport: content, branding and reach for the racing world.',
@@ -76,3 +88,6 @@ export const projects: Project[] = [
 ]
 
 export const EMAIL = 'devin.voegele@microsun.ch'
+
+/** My web design studio: linked from the contact section, the footer, the SEO pages and the finder. */
+export const STUDIO = 'https://floor13.studio/'

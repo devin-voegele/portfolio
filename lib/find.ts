@@ -1,6 +1,6 @@
 import { flatDocs } from './docs'
 import { posts } from './posts'
-import { EMAIL, projects } from './projects'
+import { EMAIL, projects, STUDIO } from './projects'
 import { stack } from './stack'
 
 /** Everything the finder knows, built from the same lists the pages use. */
@@ -17,12 +17,13 @@ export interface Entry {
 
 const entries: Entry[] = [
   ...projects.flatMap((p): Entry[] =>
-    p.href ? [{ title: p.title, kind: 'Project', desc: p.desc, href: p.href, tags: [...p.stack, 'project', 'work', 'projekt'], uses: p.stack }] : [],
+    p.href ? [{ title: p.title, kind: 'Project', desc: p.desc, href: p.href, tags: [...p.stack, p.title.replace(/\s/g, ''), 'project', 'work', 'projekt'], uses: p.stack }] : [],
   ),
   { title: 'Contact', kind: 'Contact', desc: 'Tell me what you are building.', href: '/#contact', tags: ['hire', 'work with me', 'message', 'freelance', 'kontakt', 'job'] },
   { title: 'Email', kind: 'Contact', desc: EMAIL, href: `mailto:${EMAIL}`, tags: ['mail', 'write', 'address'] },
   { title: 'GitHub', kind: 'Contact', desc: 'github.com/devin-voegele', href: 'https://github.com/devin-voegele/', tags: ['code', 'source', 'repo'] },
   { title: 'LinkedIn', kind: 'Contact', desc: 'My profile on LinkedIn.', href: 'https://www.linkedin.com/in/devin-voegele-2a5989293', tags: ['cv', 'resume', 'career', 'job'] },
+  { title: 'floor13.studio', kind: 'Page', desc: 'Need a website? Straight to my web design studio.', href: STUDIO, tags: ['floor 13', 'studio', 'web design', 'webdesign', 'website', 'agency', 'hire', 'freelance'] },
   { title: 'About', kind: 'Page', desc: 'Who I am, and what I do at PwC Switzerland and UNCAPPD.', href: '/#about', tags: ['Devin Vögele', 'Voegele', 'pwc', 'bio', 'switzerland', 'über mich'] },
   { title: 'Work', kind: 'Page', desc: 'All projects, one sign each.', href: '/#work', tags: ['projects', 'portfolio', 'case studies'] },
   { title: 'Lab', kind: 'Page', desc: 'Signal Pit, a physics toy to throw things around in.', href: '/lab', tags: ['signal pit', 'physics', 'three.js', 'webgl', 'game', 'play'] },
